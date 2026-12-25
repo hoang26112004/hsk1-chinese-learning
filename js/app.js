@@ -3,6 +3,7 @@
   "use strict";
 
   const STORAGE_KEY = "hsk1-learned-words";
+  const VOCAB_LEVEL_KEY = "hsk-vocab-level";
   const SENTENCE_SETTINGS_KEY = "hsk1-sentence-settings";
   const SENTENCE_MASTERED_KEY = "hsk1-sentence-mastered";
   const SENTENCE_PROGRESS_KEY = "hsk1-sentence-progress";
@@ -19,6 +20,7 @@
     }))
   );
 
+  let vocabLevel = loadVocabLevel();
   let learnedWords = loadLearned();
   let sentenceMastered = loadSentenceMastered();
   let sentenceProgress = loadSentenceProgress();
@@ -235,6 +237,31 @@
     });
   }
 
+  function wordId(word) {
+    return String(word.id);
+  }
+
+  function isLearned(word) {
+    return learnedWords.has(wordId(word)) || learnedWords.has(word.hanzi);
+  }
+
+  function getActiveVocabulary() {
+    if (vocabLevel === "all") return HSK_VOCABULARY;
+    if (vocabLevel === "1") {
+      return HSK_VOCABULARY.filter(word => word.level === 1);
+    }
+    return HSK_VOCABULARY.filter(word => word.level === Number(vocabLevel));
+  }
+
+  function loadVocabLevel() {
+    const saved = localStorage.getItem(VOCAB_LEVEL_KEY);
+    return ["1", "2", "3", "all"].includes(saved) ? saved : "1";
+  }
+
+  function saveVocabLevel() {
+    localStorage.setItem(VOCAB_LEVEL_KEY, vocabLevel);
+  }
+
   // --- Storage ---
   function loadLearned() {
     try {
@@ -294,7 +321,7 @@
 
   function updateProgressBadge() {
     const el = document.getElementById("learned-count");
-    if (el) el.textContent = learnedWords.size;
+    if (el) el.textContent = getActiveVocabulary().filter(isLearned).length;
   }
 
   // --- Navigation ---
@@ -329,22 +356,23 @@
 
     const q = filter.toLowerCase().trim();
     const filtered = q
-      ? HSK1_VOCABULARY.filter(
+      ? getActiveVocabulary().filter(
           w =>
             w.hanzi.includes(q) ||
             w.pinyin.toLowerCase().includes(q) ||
             w.vietnamese.toLowerCase().includes(q)
         )
-      : HSK1_VOCABULARY;
+      : getActiveVocabulary();
 
     grid.innerHTML = filtered
       .map(
         word => `
-      <div class="vocab-card ${learnedWords.has(word.hanzi) ? "learned" : ""}" data-index="${HSK1_VOCABULARY.indexOf(word)}">
-        <button class="learn-btn ${learnedWords.has(word.hanzi) ? "learned" : ""}" data-hanzi="${word.hanzi}" title="Đánh dấu đã nhớ">✓</button>
+      <div class="vocab-card ${isLearned(word) ? "learned" : ""}" data-id="${wordId(word)}">
+        <button class="learn-btn ${isLearned(word) ? "learned" : ""}" data-id="${wordId(word)}" title="Đánh dấu đã nhớ">✓</button>
         <div class="hanzi">${word.hanzi}</div>
         <div class="pinyin">${word.pinyin}</div>
         <div class="vietnamese">${word.vietnamese}</div>
+        ${vocabLevel === "all" && word.level ? `<div class="vocab-level">HSK${word.level}</div>` : ""}
       </div>
     `
       )
@@ -353,17 +381,22 @@
     grid.querySelectorAll(".vocab-card").forEach(card => {
       card.addEventListener("click", e => {
         if (e.target.classList.contains("learn-btn")) return;
-        const idx = parseInt(card.dataset.index, 10);
-        speak(HSK1_VOCABULARY[idx].hanzi);
+        const word = getActiveVocabulary().find(item => wordId(item) === card.dataset.id);
+        if (word) speak(word.hanzi);
       });
     });
 
     grid.querySelectorAll(".learn-btn").forEach(btn => {
       btn.addEventListener("click", e => {
         e.stopPropagation();
-        const hanzi = btn.dataset.hanzi;
-        if (learnedWords.has(hanzi)) learnedWords.delete(hanzi);
-        else learnedWords.add(hanzi);
+        const word = getActiveVocabulary().find(item => wordId(item) === btn.dataset.id);
+        if (!word) return;
+        if (isLearned(word)) {
+          learnedWords.delete(wordId(word));
+          learnedWords.delete(word.hanzi);
+        } else {
+          learnedWords.add(wordId(word));
+        }
 
         saveLearned();
         renderVocabGrid(document.getElementById("search-input")?.value || "");
@@ -376,6 +409,34 @@
     if (input) {
       input.addEventListener("input", () => renderVocabGrid(input.value));
     }
+  }
+
+  function syncVocabLevelButtons() {
+    document.querySelectorAll("[data-vocab-level]").forEach(btn => {
+      const active = btn.dataset.vocabLevel === vocabLevel;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  function applyVocabLevel(nextLevel) {
+    vocabLevel = nextLevel;
+    saveVocabLevel();
+    pronounceIndex = 0;
+    syncVocabLevelButtons();
+    renderVocabGrid(document.getElementById("search-input")?.value || "");
+    updatePronounceCard();
+    startQuiz();
+    startTyping();
+    updateVocabTotal();
+    updateProgressBadge();
+  }
+
+  function setupVocabLevel() {
+    syncVocabLevelButtons();
+    document.querySelectorAll("[data-vocab-level]").forEach(btn => {
+      btn.addEventListener("click", () => applyVocabLevel(btn.dataset.vocabLevel));
+    });
   }
 
   // --- Sentence learning ---
@@ -636,7 +697,9 @@
 
   // --- Pronunciation ---
   function updatePronounceCard() {
-    const word = HSK1_VOCABULARY[pronounceIndex];
+    const vocab = getActiveVocabulary();
+    const word = vocab[pronounceIndex] || vocab[0];
+    if (!word) return;
     document.getElementById("pronounce-index").textContent = pronounceIndex + 1;
     document.getElementById("pronounce-hanzi").textContent = word.hanzi;
     document.getElementById("pronounce-pinyin").textContent = word.pinyin;
@@ -647,22 +710,22 @@
     updatePronounceCard();
 
     document.getElementById("btn-listen")?.addEventListener("click", e => {
-      speak(HSK1_VOCABULARY[pronounceIndex].hanzi, DEFAULT_SPEECH_RATE);
+      speak(getActiveVocabulary()[pronounceIndex].hanzi, DEFAULT_SPEECH_RATE);
       flashAudioBtn(e.currentTarget);
     });
 
     document.getElementById("btn-slow")?.addEventListener("click", e => {
-      speak(HSK1_VOCABULARY[pronounceIndex].hanzi, SLOW_SPEECH_RATE);
+      speak(getActiveVocabulary()[pronounceIndex].hanzi, SLOW_SPEECH_RATE);
       flashAudioBtn(e.currentTarget);
     });
 
     document.getElementById("btn-prev")?.addEventListener("click", () => {
-      pronounceIndex = (pronounceIndex - 1 + HSK1_VOCABULARY.length) % HSK1_VOCABULARY.length;
+      pronounceIndex = (pronounceIndex - 1 + getActiveVocabulary().length) % getActiveVocabulary().length;
       updatePronounceCard();
     });
 
     document.getElementById("btn-next")?.addEventListener("click", () => {
-      pronounceIndex = (pronounceIndex + 1) % HSK1_VOCABULARY.length;
+      pronounceIndex = (pronounceIndex + 1) % getActiveVocabulary().length;
       updatePronounceCard();
     });
   }
@@ -677,17 +740,26 @@
     return copy;
   }
 
-  function getRandomWords(count, exclude) {
-    const pool = HSK1_VOCABULARY.filter(w => w.hanzi !== exclude);
-    return shuffle(pool).slice(0, count);
+  function getRandomWords(count, excludeWord) {
+    const seen = new Set([excludeWord.vietnamese]);
+    const pool = shuffle(getActiveVocabulary().filter(w => wordId(w) !== wordId(excludeWord)));
+    const picked = [];
+    for (const word of pool) {
+      if (seen.has(word.vietnamese)) continue;
+      seen.add(word.vietnamese);
+      picked.push(word);
+      if (picked.length >= count) break;
+    }
+    return picked;
   }
 
   function startQuiz() {
+    const vocab = getActiveVocabulary();
     quizState = {
       score: 0,
       current: 0,
-      total: 10,
-      questions: shuffle(HSK1_VOCABULARY).slice(0, 10)
+      total: Math.min(10, vocab.length),
+      questions: shuffle(vocab).slice(0, 10)
     };
 
     document.getElementById("quiz-area").classList.remove("hidden");
@@ -697,7 +769,7 @@
 
   function showQuizQuestion() {
     const q = quizState.questions[quizState.current];
-    const wrongOptions = getRandomWords(3, q.hanzi);
+    const wrongOptions = getRandomWords(3, q);
     const options = shuffle([q, ...wrongOptions]);
 
     document.getElementById("quiz-score").textContent = quizState.score;
@@ -714,7 +786,7 @@
     optionsEl.innerHTML = options
       .map(
         opt => `
-      <button class="quiz-option" data-hanzi="${opt.hanzi}" data-correct="${opt.hanzi === q.hanzi}">
+      <button class="quiz-option" data-hanzi="${opt.hanzi}" data-correct="${wordId(opt) === wordId(q)}">
         ${opt.vietnamese}
       </button>
     `
@@ -798,7 +870,7 @@
 
   function getTypingAnswers(word) {
     // Words sharing the same Vietnamese meaning are all accepted
-    return HSK1_VOCABULARY.filter(w => w.vietnamese === word.vietnamese);
+    return getActiveVocabulary().filter(w => w.vietnamese === word.vietnamese);
   }
 
   function isTypingCorrect(input, word) {
@@ -815,9 +887,9 @@
     typingState = {
       score: 0,
       current: 0,
-      total: Math.min(10, HSK1_VOCABULARY.length),
+      total: Math.min(10, getActiveVocabulary().length),
       answered: false,
-      questions: shuffle(HSK1_VOCABULARY).slice(0, 10)
+      questions: shuffle(getActiveVocabulary()).slice(0, 10)
     };
     document.getElementById("typing-area").classList.remove("hidden");
     document.getElementById("typing-result").classList.add("hidden");
@@ -920,7 +992,7 @@
 
   // --- Init ---
   function updateVocabTotal() {
-    const total = HSK1_VOCABULARY.length;
+    const total = getActiveVocabulary().length;
     const vocabTotal = document.getElementById("vocab-total");
     const pronounceTotal = document.getElementById("pronounce-total");
     if (vocabTotal) vocabTotal.textContent = total;
@@ -930,6 +1002,7 @@
   function init() {
     initSpeech();
     setupNavigation();
+    setupVocabLevel();
     renderVocabGrid();
     setupSearch();
     setupPinyin();

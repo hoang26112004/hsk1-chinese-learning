@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Học Tiếng Trung HSK1 ❤️</title>
-  <meta name="description" content="Website học tiếng Trung HSK1 - luyện phát âm và tương tác">
+  <title>Học Tiếng Trung HSK 3.0 ❤️</title>
+  <meta name="description" content="Website học tiếng Trung HSK 3.0 cấp 1-3 - luyện phát âm và tương tác">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
@@ -18,11 +18,11 @@
           <span class="logo-icon">中</span>
           <div>
             <h1>Học Tiếng Trung</h1>
-            <p>HSK1 · Luyện phát âm</p>
+            <p>HSK 3.0 · Cấp 1–3</p>
           </div>
         </div>
         <div class="progress-badge">
-          <span id="learned-count">0</span> / <span id="vocab-total">152</span> từ
+          <span id="learned-count">0</span> / <span id="vocab-total">300</span> từ
         </div>
       </div>
     </header>
@@ -37,6 +37,13 @@
       <button class="nav-btn" data-section="typing">⌨️ Gõ chữ</button>
     </nav>
 
+    <div class="vocab-level-bar" role="tablist" aria-label="Chọn cấp HSK">
+      <button class="vocab-level-btn active" data-vocab-level="1" role="tab" aria-selected="true">HSK1 · 300 từ</button>
+      <button class="vocab-level-btn" data-vocab-level="2" role="tab" aria-selected="false">HSK2 · 200 từ</button>
+      <button class="vocab-level-btn" data-vocab-level="3" role="tab" aria-selected="false">HSK3 · 500 từ</button>
+      <button class="vocab-level-btn" data-vocab-level="all" role="tab" aria-selected="false">Tất cả · 1000 từ</button>
+    </div>
+
     <main class="main">
       <!-- Home -->
       <section id="home" class="section active">
@@ -44,8 +51,8 @@
           <div class="welcome-decoration">🌸</div>
           <h2>Xin chào! 你好!</h2>
           <p class="welcome-text">
-            Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Trung HSK1
-            một cách vui vẻ và dễ hiểu.
+            Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Trung HSK 3.0
+            cấp 1–3 một cách vui vẻ và dễ hiểu.
           </p>
           <div class="gift-note" id="gift-note">
             <p>❤️ Một món quà từ <strong>亮 (Liang)</strong></p>
@@ -54,8 +61,8 @@
           <div class="feature-grid">
             <div class="feature-item">
               <span>📖</span>
-              <strong>152 từ</strong>
-              <small>HSK1 + từ đặc biệt</small>
+              <strong>1000 từ</strong>
+              <small>HSK 3.0 cấp 1–3</small>
             </div>
             <div class="feature-item">
               <span>🔤</span>
@@ -104,7 +111,7 @@
       <section id="learn" class="section">
         <div class="section-header">
           <h2>📖 Học từ vựng</h2>
-          <p>Bấm vào thẻ để nghe phát âm · Bấm ✓ khi đã nhớ</p>
+          <p>HSK 3.0 theo đề cương 11/2025 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ</p>
         </div>
         <div class="search-bar">
           <input type="search" id="search-input" placeholder="Tìm từ (tiếng Việt, pinyin, chữ Hán)...">
@@ -212,7 +219,7 @@
         </div>
         <div class="pronounce-card">
           <div class="pronounce-progress">
-            Từ <span id="pronounce-index">1</span> / <span id="pronounce-total">152</span>
+            Từ <span id="pronounce-index">1</span> / <span id="pronounce-total">300</span>
           </div>
           <div class="pronounce-hanzi" id="pronounce-hanzi">你好</div>
           <div class="pronounce-pinyin" id="pronounce-pinyin">nǐ hǎo</div>
@@ -295,8 +302,8 @@
     </main>
 
     <footer class="footer">
-      <p id="footer-surprise" class="surprise-hidden">Made with ❤️ by 亮 · HSK1 Chinese Learning</p>
-      <p id="footer-default">HSK1 Chinese Learning</p>
+      <p id="footer-surprise" class="surprise-hidden">© Vũ Đức Hoàng</p>
+      <p id="footer-default">© Vũ Đức Hoàng</p>
     </footer>
   </div>
 

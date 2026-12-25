@@ -2,3 +2,6 @@
 .DS_Store
 Thumbs.db
 node_modules/
+scripts/data/CVDICT.u8
+scripts/data/hsk-syllabus-2025.txt
+scripts/data/hsk3-build-report.json
