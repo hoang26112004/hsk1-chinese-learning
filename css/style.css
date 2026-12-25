@@ -18,6 +18,7 @@
   --radius: 14px;
   --radius-sm: 10px;
   --header-h: 76px;
+  --lang-h: 48px;
   --nav-h: 57px;
 }
 
@@ -123,6 +124,41 @@ select:focus-visible {
   white-space: nowrap;
 }
 
+/* Language switcher */
+.lang-bar {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.55rem 1.15rem;
+  background: rgba(255, 252, 248, 0.94);
+  border-bottom: 1px solid var(--line);
+  position: sticky;
+  top: var(--header-h);
+  z-index: 20;
+}
+
+.lang-btn {
+  flex: 1;
+  padding: 0.48rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.lang-btn:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.lang-btn.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
 /* Navigation */
 .nav,
 .vocab-level-bar {
@@ -144,7 +180,7 @@ select:focus-visible {
 
 .nav {
   position: sticky;
-  top: var(--header-h);
+  top: calc(var(--header-h) + var(--lang-h));
   z-index: 19;
 }
 
@@ -176,7 +212,7 @@ select:focus-visible {
 /* HSK level switcher */
 .vocab-level-bar {
   position: sticky;
-  top: calc(var(--header-h) + var(--nav-h));
+  top: calc(var(--header-h) + var(--lang-h) + var(--nav-h));
   z-index: 18;
   padding-top: 0.55rem;
   padding-bottom: 0.55rem;
@@ -475,6 +511,42 @@ select:focus-visible {
   line-height: 1.25;
 }
 
+body.lang-en .vocab-card .hanzi,
+body.lang-en .sentence-hanzi,
+body.lang-en .quiz-hanzi,
+body.lang-en .pronounce-hanzi {
+  font-family: "Be Vietnam Pro", sans-serif;
+}
+
+body.lang-en .vocab-card .hanzi {
+  font-size: 1.15rem;
+  word-break: break-word;
+}
+
+body.lang-en .sentence-hanzi {
+  font-size: 1.7rem;
+}
+
+body.lang-en .quiz-hanzi,
+body.lang-en .pronounce-hanzi {
+  font-size: 2.3rem;
+}
+
+body.lang-en .sentence-pinyin:empty,
+body.lang-en #sentence-quiz-pinyin:empty {
+  display: none;
+}
+
+.nav-btn.hidden-lang,
+.feature-item.hidden-lang,
+.btn.hidden-lang {
+  display: none !important;
+}
+
+body.lang-zh #grammar {
+  display: none !important;
+}
+
 .vocab-card .pinyin {
   font-size: 0.82rem;
   color: var(--pinyin);
@@ -673,6 +745,202 @@ select:focus-visible {
 
 .pinyin-attribution a {
   color: var(--accent);
+}
+
+/* English grammar */
+.grammar-tabs {
+  display: flex;
+  gap: 0.35rem;
+  margin-bottom: 0.85rem;
+}
+
+.grammar-tab {
+  flex: 1;
+  padding: 0.58rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: var(--surface);
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.grammar-tab:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+
+.grammar-tab.active {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+
+.grammar-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+
+.grammar-jump-btn {
+  padding: 0.32rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grammar-jump-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.grammar-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.grammar-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  padding: 1.15rem 1.15rem 1.05rem;
+  scroll-margin-top: calc(var(--header-h) + var(--lang-h) + var(--nav-h) + 0.6rem);
+}
+
+.grammar-card h3 {
+  font-size: 1.12rem;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.1rem;
+}
+
+.grammar-card-en {
+  color: var(--pinyin);
+  font-size: 0.82rem;
+  font-weight: 600;
+  margin-bottom: 0.55rem;
+}
+
+.grammar-use {
+  color: var(--ink);
+  font-size: 0.92rem;
+  margin-bottom: 0.85rem;
+}
+
+.grammar-block-title {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0.85rem 0 0.4rem;
+}
+
+.grammar-formulas {
+  display: grid;
+  gap: 0.4rem;
+}
+
+.grammar-formula {
+  display: grid;
+  grid-template-columns: 8.2rem 1fr;
+  gap: 0.55rem;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.86rem;
+}
+
+.grammar-formula strong {
+  color: var(--accent);
+  font-size: 0.78rem;
+}
+
+.grammar-signals {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.grammar-signal {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-radius: 999px;
+  padding: 0.18rem 0.55rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+.grammar-examples {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.grammar-example {
+  width: 100%;
+  text-align: left;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  cursor: pointer;
+}
+
+.grammar-example:hover {
+  border-color: var(--line-strong);
+  background: var(--surface-2);
+}
+
+.grammar-example-en {
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.grammar-example-vi {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84rem;
+  margin-top: 0.1rem;
+}
+
+.grammar-notes,
+.grammar-mistakes {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--ink);
+  font-size: 0.88rem;
+}
+
+.grammar-notes li,
+.grammar-mistakes li {
+  margin-bottom: 0.3rem;
+}
+
+.grammar-wrong {
+  color: var(--error);
+  text-decoration: line-through;
+}
+
+.grammar-right {
+  color: var(--success);
+  font-weight: 600;
+}
+
+@media (max-width: 720px) {
+  .grammar-formula {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+  }
 }
 
 @keyframes pulse-audio {
@@ -1128,10 +1396,12 @@ select:focus-visible {
 @media (max-width: 720px) {
   :root {
     --header-h: 76px;
+    --lang-h: 46px;
     --nav-h: 54px;
   }
 
   .header,
+  .lang-bar,
   .nav,
   .vocab-level-bar,
   .main {

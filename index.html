@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Học Tiếng Trung HSK 3.0 ❤️</title>
-  <meta name="description" content="Website học tiếng Trung HSK 3.0 cấp 1-3 - luyện phát âm và tương tác">
+  <title id="page-title">Học Tiếng Trung HSK 3.0 ❤️</title>
+  <meta name="description" content="Website học tiếng Trung HSK 3.0 cấp 1-3 và tiếng Anh A1-A2 - luyện phát âm và tương tác">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
@@ -15,10 +15,10 @@
     <header class="header">
       <div class="header-inner">
         <div class="logo">
-          <span class="logo-icon">中</span>
+          <span class="logo-icon" id="logo-icon">中</span>
           <div>
-            <h1>Học Tiếng Trung</h1>
-            <p>HSK 3.0 · Cấp 1–3</p>
+            <h1 id="logo-title">Học Tiếng Trung</h1>
+            <p id="logo-subtitle">HSK 3.0 · Cấp 1–3</p>
           </div>
         </div>
         <div class="progress-badge">
@@ -27,17 +27,23 @@
       </div>
     </header>
 
+    <div class="lang-bar" role="tablist" aria-label="Chọn ngôn ngữ học">
+      <button class="lang-btn active" data-study-lang="zh" role="tab" aria-selected="true">Tiếng Trung</button>
+      <button class="lang-btn" data-study-lang="en" role="tab" aria-selected="false">Tiếng Anh</button>
+    </div>
+
     <nav class="nav">
       <button class="nav-btn active" data-section="home">🏠 Trang chủ</button>
       <button class="nav-btn" data-section="learn">📖 Học từ</button>
-      <button class="nav-btn" data-section="pinyin">🔤 Pinyin</button>
-      <button class="nav-btn" data-section="sentence">📝 Câu HSK1</button>
+      <button class="nav-btn" data-section="pinyin" id="nav-pinyin">🔤 Pinyin</button>
+      <button class="nav-btn hidden-lang" data-section="grammar" id="nav-grammar">📐 Ngữ pháp</button>
+      <button class="nav-btn" data-section="sentence" id="nav-sentence">📝 Câu HSK1</button>
       <button class="nav-btn" data-section="pronounce">🎤 Phát âm</button>
       <button class="nav-btn" data-section="quiz">✨ Kiểm tra</button>
       <button class="nav-btn" data-section="typing">⌨️ Gõ chữ</button>
     </nav>
 
-    <div class="vocab-level-bar" role="tablist" aria-label="Chọn cấp HSK">
+    <div class="vocab-level-bar" id="vocab-level-bar" role="tablist" aria-label="Chọn cấp học">
       <button class="vocab-level-btn active" data-vocab-level="1" role="tab" aria-selected="true">HSK1 · 300 từ</button>
       <button class="vocab-level-btn" data-vocab-level="2" role="tab" aria-selected="false">HSK2 · 200 từ</button>
       <button class="vocab-level-btn" data-vocab-level="3" role="tab" aria-selected="false">HSK3 · 500 từ</button>
@@ -49,8 +55,8 @@
       <section id="home" class="section active">
         <div class="welcome-card">
           <div class="welcome-decoration">🌸</div>
-          <h2>Xin chào! 你好!</h2>
-          <p class="welcome-text">
+          <h2 id="welcome-title">Xin chào! 你好!</h2>
+          <p class="welcome-text" id="welcome-text">
             Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Trung HSK 3.0
             cấp 1–3 một cách vui vẻ và dễ hiểu.
           </p>
@@ -61,13 +67,18 @@
           <div class="feature-grid">
             <div class="feature-item">
               <span>📖</span>
-              <strong>1000 từ</strong>
-              <small>HSK 3.0 cấp 1–3</small>
+              <strong id="feature-vocab-count">1000 từ</strong>
+              <small id="feature-vocab-level">HSK 3.0 cấp 1–3</small>
             </div>
-            <div class="feature-item">
+            <div class="feature-item" id="feature-pinyin">
               <span>🔤</span>
               <strong>Bảng pinyin</strong>
               <small>Phụ âm · Vần · Thanh</small>
+            </div>
+            <div class="feature-item hidden-lang" id="feature-grammar">
+              <span>📐</span>
+              <strong>Ngữ pháp</strong>
+              <small>Các thì · cấu trúc</small>
             </div>
             <div class="feature-item">
               <span>🔊</span>
@@ -94,13 +105,16 @@
             <button class="btn btn-primary btn-large" data-goto="learn">
               Bắt đầu học từ →
             </button>
-            <button class="btn btn-outline btn-large" data-goto="pinyin">
+            <button class="btn btn-outline btn-large" data-goto="pinyin" id="home-pinyin-btn">
               Học pinyin →
+            </button>
+            <button class="btn btn-outline btn-large hidden-lang" data-goto="grammar" id="home-grammar-btn">
+              Xem ngữ pháp →
             </button>
             <button class="btn btn-outline btn-large" data-goto="pronounce">
               Luyện phát âm →
             </button>
-            <button class="btn btn-outline btn-large" data-goto="sentence">
+            <button class="btn btn-outline btn-large" data-goto="sentence" id="home-sentence-btn">
               Học câu HSK1 →
             </button>
           </div>
@@ -111,7 +125,7 @@
       <section id="learn" class="section">
         <div class="section-header">
           <h2>📖 Học từ vựng</h2>
-          <p>HSK 3.0 theo đề cương 11/2025 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ</p>
+          <p id="learn-subtitle">HSK 3.0 theo đề cương 11/2025 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ</p>
         </div>
         <div class="search-bar">
           <input type="search" id="search-input" placeholder="Tìm từ (tiếng Việt, pinyin, chữ Hán)...">
@@ -148,10 +162,28 @@
         </p>
       </section>
 
-      <!-- Pronunciation -->
+      <!-- English grammar -->
+      <section id="grammar" class="section">
+        <div class="section-header">
+          <h2>📐 Ngữ pháp tiếng Anh</h2>
+          <p>Các thì và cấu trúc cơ bản A1–A2 · Bấm ví dụ để nghe</p>
+        </div>
+        <div class="grammar-tabs" role="tablist" aria-label="Nhóm ngữ pháp">
+          <button class="grammar-tab active" data-grammar-group="tenses" role="tab" aria-selected="true">
+            Các thì
+          </button>
+          <button class="grammar-tab" data-grammar-group="structures" role="tab" aria-selected="false">
+            Cấu trúc cơ bản
+          </button>
+        </div>
+        <div class="grammar-jump" id="grammar-jump"></div>
+        <div id="grammar-list" class="grammar-list"></div>
+      </section>
+
+      <!-- Sentences -->
       <section id="sentence" class="section">
         <div class="section-header">
-          <h2>📝 Học câu HSK1</h2>
+          <h2 id="sentence-title">📝 Học câu HSK1</h2>
           <p>Học theo từng bài hoặc luyện ngẫu nhiên từ toàn bộ câu</p>
         </div>
 
@@ -232,7 +264,7 @@
               <span class="btn-icon">🐢</span> Nghe chậm
             </button>
           </div>
-          <div class="pronounce-tip">
+          <div class="pronounce-tip" id="pronounce-tip">
             💡 Mẹo: Nghe kỹ thanh điệu (tone) — tiếng Trung có 4 thanh + thanh nhẹ
           </div>
           <div class="pronounce-nav">
@@ -246,7 +278,7 @@
       <section id="quiz" class="section">
         <div class="section-header">
           <h2>✨ Kiểm tra</h2>
-          <p>Chọn nghĩa tiếng Việt đúng của từ tiếng Trung</p>
+          <p id="quiz-subtitle">Chọn nghĩa tiếng Việt đúng của từ tiếng Trung</p>
         </div>
         <div class="quiz-card" id="quiz-area">
           <div class="quiz-score">
@@ -270,14 +302,14 @@
       <!-- Typing practice -->
       <section id="typing" class="section">
         <div class="section-header">
-          <h2>⌨️ Luyện gõ chữ Hán</h2>
-          <p>Xem nghĩa tiếng Việt → gõ chữ Hán (hoặc pinyin) → kiểm tra</p>
+          <h2 id="typing-title">⌨️ Luyện gõ chữ Hán</h2>
+          <p id="typing-subtitle">Xem nghĩa tiếng Việt → gõ chữ Hán (hoặc pinyin) → kiểm tra</p>
         </div>
         <div class="quiz-card" id="typing-area">
           <div class="quiz-score">
             Điểm: <span id="typing-score">0</span> · Câu <span id="typing-num">1</span>/10
           </div>
-          <div class="typing-label">Gõ từ tiếng Trung có nghĩa:</div>
+          <div class="typing-label" id="typing-label">Gõ từ tiếng Trung có nghĩa:</div>
           <div class="typing-question" id="typing-question">?</div>
           <form class="typing-form" id="typing-form" autocomplete="off">
             <input type="text" id="typing-input" class="typing-input" lang="zh-CN"
@@ -334,8 +366,11 @@
   </div>
 
   <script src="js/vocabulary.js"></script>
+  <script src="js/english-vocabulary.js"></script>
   <script src="js/pinyin.js"></script>
   <script src="js/sentences.js"></script>
+  <script src="js/english-sentences.js"></script>
+  <script src="js/english-grammar.js"></script>
   <script src="js/surprise.js"></script>
   <script src="js/app.js"></script>
 </body>

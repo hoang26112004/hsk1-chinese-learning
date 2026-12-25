@@ -5,3 +5,8 @@ node_modules/
 scripts/data/CVDICT.u8
 scripts/data/hsk-syllabus-2025.txt
 scripts/data/hsk3-build-report.json
+scripts/data/dictionary_en_vi.db
+scripts/data/CEFRJ_wordlist_ver1.6.zip
+scripts/data/cefrj/
+scripts/data/flashcard-vocab.json
+scripts/data/english-build-report.json

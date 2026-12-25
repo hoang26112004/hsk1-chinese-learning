@@ -2,24 +2,23 @@
 (function () {
   "use strict";
 
+  const LANG_KEY = "study-language";
   const STORAGE_KEY = "hsk1-learned-words";
   const VOCAB_LEVEL_KEY = "hsk-vocab-level";
   const SENTENCE_SETTINGS_KEY = "hsk1-sentence-settings";
   const SENTENCE_MASTERED_KEY = "hsk1-sentence-mastered";
   const SENTENCE_PROGRESS_KEY = "hsk1-sentence-progress";
   const SENTENCE_LAST_SCORE_KEY = "hsk1-sentence-last-score";
+  const EN_STORAGE_KEY = "en-learned-words";
+  const EN_VOCAB_LEVEL_KEY = "en-vocab-level";
+  const EN_SENTENCE_SETTINGS_KEY = "en-sentence-settings";
+  const EN_SENTENCE_MASTERED_KEY = "en-sentence-mastered";
+  const EN_SENTENCE_PROGRESS_KEY = "en-sentence-progress";
+  const EN_SENTENCE_LAST_SCORE_KEY = "en-sentence-last-score";
   const DEFAULT_SPEECH_RATE = 0.65;
   const SLOW_SPEECH_RATE = 0.45;
 
-  const sentencePool = HSK1_SENTENCE_COURSES.flatMap(course =>
-    course.sentences.map((sentence, index) => ({
-      ...sentence,
-      courseId: course.courseId,
-      courseTitle: course.courseTitle,
-      sentenceId: `${course.courseId}:${index}`
-    }))
-  );
-
+  let studyLang = loadStudyLang();
   let vocabLevel = loadVocabLevel();
   let learnedWords = loadLearned();
   let sentenceMastered = loadSentenceMastered();
@@ -31,6 +30,31 @@
   let sentenceQuizState = null;
   let typingState = null;
   let chineseVoice = null;
+  let englishVoice = null;
+  let grammarGroup = "tenses";
+
+  function isEnglish() {
+    return studyLang === "en";
+  }
+
+  function getSentenceCourses() {
+    return isEnglish() ? EN_SENTENCE_COURSES : HSK1_SENTENCE_COURSES;
+  }
+
+  function getSentencePool() {
+    return getSentenceCourses().flatMap(course =>
+      course.sentences.map((sentence, index) => ({
+        ...sentence,
+        courseId: course.courseId,
+        courseTitle: course.courseTitle,
+        sentenceId: `${course.courseId}:${index}`
+      }))
+    );
+  }
+
+  function storageKey(zhKey, enKey) {
+    return isEnglish() ? enKey : zhKey;
+  }
   let currentPinyinAudio = null;
   let playingPinyinCard = null;
   let activePinyinTab = "initials";
@@ -41,9 +65,9 @@
     speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = "zh-CN";
-    utterance.rate = rate;
-    const voice = getChineseVoice();
+    utterance.lang = isEnglish() ? "en-US" : "zh-CN";
+    utterance.rate = isEnglish() ? Math.min(rate + 0.2, 1) : rate;
+    const voice = isEnglish() ? getEnglishVoice() : getChineseVoice();
     if (voice) utterance.voice = voice;
     speechSynthesis.speak(utterance);
   }
@@ -54,6 +78,7 @@
     const loadVoices = () => {
       const voices = speechSynthesis.getVoices();
       chineseVoice = voices.find(v => v.lang === "zh-CN") || voices.find(v => v.lang.startsWith("zh")) || null;
+      englishVoice = voices.find(v => v.lang === "en-US") || voices.find(v => v.lang.startsWith("en")) || null;
     };
 
     loadVoices();
@@ -66,6 +91,15 @@
       voices.find(v => v.lang === "zh-CN") ||
       voices.find(v => v.lang.startsWith("zh") && !/tw|hk|mo/i.test(v.lang)) ||
       chineseVoice
+    );
+  }
+
+  function getEnglishVoice() {
+    const voices = speechSynthesis.getVoices();
+    return (
+      voices.find(v => v.lang === "en-US") ||
+      voices.find(v => v.lang.startsWith("en")) ||
+      englishVoice
     );
   }
 
@@ -242,81 +276,94 @@
   }
 
   function isLearned(word) {
-    return learnedWords.has(wordId(word)) || learnedWords.has(word.hanzi);
+    if (learnedWords.has(wordId(word))) return true;
+    return !isEnglish() && learnedWords.has(word.hanzi);
+  }
+
+  function getVocabSource() {
+    return isEnglish() ? EN_VOCABULARY : HSK_VOCABULARY;
   }
 
   function getActiveVocabulary() {
-    if (vocabLevel === "all") return HSK_VOCABULARY;
-    if (vocabLevel === "1") {
-      return HSK_VOCABULARY.filter(word => word.level === 1);
-    }
-    return HSK_VOCABULARY.filter(word => word.level === Number(vocabLevel));
+    const source = getVocabSource();
+    if (vocabLevel === "all") return source;
+    return source.filter(word => word.level === Number(vocabLevel));
+  }
+
+  function loadStudyLang() {
+    const saved = localStorage.getItem(LANG_KEY);
+    return saved === "en" ? "en" : "zh";
+  }
+
+  function saveStudyLang() {
+    localStorage.setItem(LANG_KEY, studyLang);
   }
 
   function loadVocabLevel() {
-    const saved = localStorage.getItem(VOCAB_LEVEL_KEY);
-    return ["1", "2", "3", "all"].includes(saved) ? saved : "1";
+    const saved = localStorage.getItem(storageKey(VOCAB_LEVEL_KEY, EN_VOCAB_LEVEL_KEY));
+    const allowed = isEnglish() ? ["1", "2", "all"] : ["1", "2", "3", "all"];
+    return allowed.includes(saved) ? saved : "1";
   }
 
   function saveVocabLevel() {
-    localStorage.setItem(VOCAB_LEVEL_KEY, vocabLevel);
+    localStorage.setItem(storageKey(VOCAB_LEVEL_KEY, EN_VOCAB_LEVEL_KEY), vocabLevel);
   }
 
   // --- Storage ---
   function loadLearned() {
     try {
-      return new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+      return new Set(JSON.parse(localStorage.getItem(storageKey(STORAGE_KEY, EN_STORAGE_KEY)) || "[]"));
     } catch {
       return new Set();
     }
   }
 
   function saveLearned() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([...learnedWords]));
+    localStorage.setItem(storageKey(STORAGE_KEY, EN_STORAGE_KEY), JSON.stringify([...learnedWords]));
     updateProgressBadge();
   }
 
   function loadSentenceMastered() {
     try {
-      return new Set(JSON.parse(localStorage.getItem(SENTENCE_MASTERED_KEY) || "[]"));
+      return new Set(JSON.parse(localStorage.getItem(storageKey(SENTENCE_MASTERED_KEY, EN_SENTENCE_MASTERED_KEY)) || "[]"));
     } catch {
       return new Set();
     }
   }
 
   function saveSentenceMastered() {
-    localStorage.setItem(SENTENCE_MASTERED_KEY, JSON.stringify([...sentenceMastered]));
+    localStorage.setItem(storageKey(SENTENCE_MASTERED_KEY, EN_SENTENCE_MASTERED_KEY), JSON.stringify([...sentenceMastered]));
   }
 
   function loadSentenceProgress() {
     try {
-      return JSON.parse(localStorage.getItem(SENTENCE_PROGRESS_KEY) || "{}");
+      return JSON.parse(localStorage.getItem(storageKey(SENTENCE_PROGRESS_KEY, EN_SENTENCE_PROGRESS_KEY)) || "{}");
     } catch {
       return {};
     }
   }
 
   function saveSentenceProgress() {
-    localStorage.setItem(SENTENCE_PROGRESS_KEY, JSON.stringify(sentenceProgress));
+    localStorage.setItem(storageKey(SENTENCE_PROGRESS_KEY, EN_SENTENCE_PROGRESS_KEY), JSON.stringify(sentenceProgress));
   }
 
   function loadSentenceSettings() {
     try {
-      const parsed = JSON.parse(localStorage.getItem(SENTENCE_SETTINGS_KEY) || "{}");
+      const parsed = JSON.parse(localStorage.getItem(storageKey(SENTENCE_SETTINGS_KEY, EN_SENTENCE_SETTINGS_KEY)) || "{}");
       return {
         mode: parsed.mode === "random" ? "random" : "course",
-        courseId: parsed.courseId || HSK1_SENTENCE_COURSES[0]?.courseId || ""
+        courseId: parsed.courseId || getSentenceCourses()[0]?.courseId || ""
       };
     } catch {
       return {
         mode: "course",
-        courseId: HSK1_SENTENCE_COURSES[0]?.courseId || ""
+        courseId: getSentenceCourses()[0]?.courseId || ""
       };
     }
   }
 
   function saveSentenceSettings() {
-    localStorage.setItem(SENTENCE_SETTINGS_KEY, JSON.stringify(sentenceSettings));
+    localStorage.setItem(storageKey(SENTENCE_SETTINGS_KEY, EN_SENTENCE_SETTINGS_KEY), JSON.stringify(sentenceSettings));
   }
 
   function updateProgressBadge() {
@@ -334,6 +381,8 @@
     if (section) section.classList.add("active");
     if (btn) btn.classList.add("active");
 
+    document.getElementById("vocab-level-bar")?.classList.toggle("hidden", name === "grammar");
+
     if (window.HSK1Surprise) {
       window.HSK1Surprise.setActiveSection(name);
     }
@@ -347,6 +396,104 @@
     document.querySelectorAll("[data-goto]").forEach(btn => {
       btn.addEventListener("click", () => showSection(btn.dataset.goto));
     });
+  }
+
+  function escapeHtml(text) {
+    return String(text)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getGrammarItems() {
+    if (typeof EN_GRAMMAR === "undefined") return [];
+    return grammarGroup === "structures" ? EN_GRAMMAR.structures : EN_GRAMMAR.tenses;
+  }
+
+  function renderGrammar() {
+    const jump = document.getElementById("grammar-jump");
+    const list = document.getElementById("grammar-list");
+    if (!jump || !list) return;
+
+    const items = getGrammarItems();
+    jump.innerHTML = items
+      .map(
+        item =>
+          `<button type="button" class="grammar-jump-btn" data-grammar-jump="${escapeHtml(item.id)}">${escapeHtml(item.title)}</button>`
+      )
+      .join("");
+
+    list.innerHTML = items
+      .map(item => {
+        const formulas = (item.formulas || [])
+          .map(
+            formula =>
+              `<div class="grammar-formula"><strong>${escapeHtml(formula.label)}</strong><span>${escapeHtml(formula.pattern)}</span></div>`
+          )
+          .join("");
+        const signals = (item.signals || [])
+          .map(signal => `<span class="grammar-signal">${escapeHtml(signal)}</span>`)
+          .join("");
+        const examples = (item.examples || [])
+          .map(
+            example =>
+              `<button type="button" class="grammar-example" data-speak="${escapeHtml(example.en)}">
+                <span class="grammar-example-en">${escapeHtml(example.en)}</span>
+                <span class="grammar-example-vi">${escapeHtml(example.vi)}</span>
+              </button>`
+          )
+          .join("");
+        const notes = (item.notes || []).map(note => `<li>${escapeHtml(note)}</li>`).join("");
+        const mistakes = (item.mistakes || [])
+          .map(
+            mistake =>
+              `<li><span class="grammar-wrong">${escapeHtml(mistake.wrong)}</span> → <span class="grammar-right">${escapeHtml(mistake.right)}</span><br>${escapeHtml(mistake.note)}</li>`
+          )
+          .join("");
+
+        return `<article class="grammar-card" id="grammar-${escapeHtml(item.id)}">
+          <h3>${escapeHtml(item.title)}</h3>
+          <p class="grammar-card-en">${escapeHtml(item.titleEn)}</p>
+          <p class="grammar-use">${escapeHtml(item.use)}</p>
+          <p class="grammar-block-title">Công thức</p>
+          <div class="grammar-formulas">${formulas}</div>
+          <p class="grammar-block-title">Dấu hiệu</p>
+          <div class="grammar-signals">${signals}</div>
+          <p class="grammar-block-title">Ví dụ · bấm để nghe</p>
+          <div class="grammar-examples">${examples}</div>
+          ${notes ? `<p class="grammar-block-title">Ghi nhớ</p><ul class="grammar-notes">${notes}</ul>` : ""}
+          ${mistakes ? `<p class="grammar-block-title">Lỗi hay gặp</p><ul class="grammar-mistakes">${mistakes}</ul>` : ""}
+        </article>`;
+      })
+      .join("");
+  }
+
+  function setupGrammar() {
+    document.querySelectorAll("[data-grammar-group]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        grammarGroup = btn.dataset.grammarGroup === "structures" ? "structures" : "tenses";
+        document.querySelectorAll("[data-grammar-group]").forEach(tab => {
+          const active = tab.dataset.grammarGroup === grammarGroup;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        renderGrammar();
+      });
+    });
+
+    document.getElementById("grammar-jump")?.addEventListener("click", event => {
+      const btn = event.target.closest("[data-grammar-jump]");
+      if (!btn) return;
+      document.getElementById(`grammar-${btn.dataset.grammarJump}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    document.getElementById("grammar-list")?.addEventListener("click", event => {
+      const example = event.target.closest("[data-speak]");
+      if (example) speak(example.dataset.speak);
+    });
+
+    renderGrammar();
   }
 
   // --- Vocabulary grid ---
@@ -372,7 +519,7 @@
         <div class="hanzi">${word.hanzi}</div>
         <div class="pinyin">${word.pinyin}</div>
         <div class="vietnamese">${word.vietnamese}</div>
-        ${vocabLevel === "all" && word.level ? `<div class="vocab-level">HSK${word.level}</div>` : ""}
+        ${vocabLevel === "all" && word.level ? `<div class="vocab-level">${isEnglish() ? `A${word.level}` : `HSK${word.level}`}</div>` : ""}
       </div>
     `
       )
@@ -432,18 +579,41 @@
     updateProgressBadge();
   }
 
-  function setupVocabLevel() {
-    syncVocabLevelButtons();
-    document.querySelectorAll("[data-vocab-level]").forEach(btn => {
+  function renderVocabLevelButtons() {
+    const bar = document.getElementById("vocab-level-bar");
+    if (!bar) return;
+    const source = getVocabSource();
+    const buttons = isEnglish()
+      ? [
+          { level: "1", label: `A1 · ${source.filter(word => word.level === 1).length} từ` },
+          { level: "2", label: `A2 · ${source.filter(word => word.level === 2).length} từ` },
+          { level: "all", label: `Tất cả · ${source.length} từ` }
+        ]
+      : [
+          { level: "1", label: "HSK1 · 300 từ" },
+          { level: "2", label: "HSK2 · 200 từ" },
+          { level: "3", label: "HSK3 · 500 từ" },
+          { level: "all", label: "Tất cả · 1000 từ" }
+        ];
+    bar.innerHTML = buttons
+      .map(item => `<button class="vocab-level-btn" data-vocab-level="${item.level}" role="tab">${item.label}</button>`)
+      .join("");
+    bar.querySelectorAll("[data-vocab-level]").forEach(btn => {
       btn.addEventListener("click", () => applyVocabLevel(btn.dataset.vocabLevel));
     });
+    syncVocabLevelButtons();
+  }
+
+  function setupVocabLevel() {
+    renderVocabLevelButtons();
   }
 
   // --- Sentence learning ---
   function getActiveCourse() {
-    const current = HSK1_SENTENCE_COURSES.find(course => course.courseId === sentenceSettings.courseId);
+    const courses = getSentenceCourses();
+    const current = courses.find(course => course.courseId === sentenceSettings.courseId);
     if (current) return current;
-    return HSK1_SENTENCE_COURSES[0];
+    return courses[0];
   }
 
   function getCurrentSentenceIndex() {
@@ -520,17 +690,18 @@
   }
 
   function getRandomSentences(count, excludeId) {
-    const pool = sentencePool.filter(item => item.sentenceId !== excludeId);
+    const pool = getSentencePool().filter(item => item.sentenceId !== excludeId);
     return shuffle(pool).slice(0, count);
   }
 
   function startSentenceQuiz() {
-    const total = Math.min(10, sentencePool.length);
+    const pool = getSentencePool();
+    const total = Math.min(10, pool.length);
     sentenceQuizState = {
       score: 0,
       current: 0,
       total,
-      questions: shuffle(sentencePool).slice(0, total)
+      questions: shuffle(pool).slice(0, total)
     };
 
     document.getElementById("sentence-quiz-area")?.classList.remove("hidden");
@@ -598,22 +769,30 @@
     document.getElementById("sentence-quiz-area")?.classList.add("hidden");
     document.getElementById("sentence-quiz-result")?.classList.remove("hidden");
     document.getElementById("sentence-final-score").textContent = sentenceQuizState.score;
-    localStorage.setItem(SENTENCE_LAST_SCORE_KEY, String(sentenceQuizState.score));
+    localStorage.setItem(storageKey(SENTENCE_LAST_SCORE_KEY, EN_SENTENCE_LAST_SCORE_KEY), String(sentenceQuizState.score));
 
     const message = document.getElementById("sentence-result-message");
-    if (sentenceQuizState.score >= 9) message.textContent = "Xuất sắc! Bạn đã làm chủ phần lớn câu HSK1.";
+    if (sentenceQuizState.score >= 9) message.textContent = isEnglish()
+      ? "Xuất sắc! Bạn đã làm chủ phần lớn câu tiếng Anh."
+      : "Xuất sắc! Bạn đã làm chủ phần lớn câu HSK1.";
     else if (sentenceQuizState.score >= 7) message.textContent = "Rất tốt! Tiếp tục luyện để đạt điểm tối đa.";
     else if (sentenceQuizState.score >= 5) message.textContent = "Khá ổn! Ôn thêm theo từng bài sẽ tiến bộ nhanh.";
     else message.textContent = "Không sao, luyện thêm vài lượt nữa là nhớ tốt hơn.";
+  }
+
+  function refreshSentenceCourseSelect() {
+    const select = document.getElementById("sentence-course-select");
+    if (!select) return;
+    select.innerHTML = getSentenceCourses()
+      .map(course => `<option value="${course.courseId}">${course.courseTitle}</option>`)
+      .join("");
   }
 
   function setupSentenceLearning() {
     const select = document.getElementById("sentence-course-select");
     if (!select) return;
 
-    select.innerHTML = HSK1_SENTENCE_COURSES.map(
-      course => `<option value="${course.courseId}">${course.courseTitle}</option>`
-    ).join("");
+    refreshSentenceCourseSelect();
 
     document.querySelectorAll(".sentence-mode-btn").forEach(btn => {
       btn.addEventListener("click", () => setSentenceMode(btn.dataset.sentenceMode));
@@ -681,8 +860,8 @@
 
     document.getElementById("btn-sentence-restart")?.addEventListener("click", startSentenceQuiz);
 
-    if (!HSK1_SENTENCE_COURSES.some(course => course.courseId === sentenceSettings.courseId)) {
-      sentenceSettings.courseId = HSK1_SENTENCE_COURSES[0]?.courseId || "";
+    if (!getSentenceCourses().some(course => course.courseId === sentenceSettings.courseId)) {
+      sentenceSettings.courseId = getSentenceCourses()[0]?.courseId || "";
       saveSentenceSettings();
     }
     if (typeof sentenceProgress[sentenceSettings.courseId] !== "number") {
@@ -812,7 +991,7 @@
     if (isCorrect) {
       quizState.score++;
       document.getElementById("quiz-score").textContent = quizState.score;
-      feedback.textContent = "✅ Đúng rồi! 太棒了!";
+      feedback.textContent = isEnglish() ? "✅ Đúng rồi! Great!" : "✅ Đúng rồi! 太棒了!";
       feedback.className = "quiz-feedback correct";
     } else {
       feedback.textContent = `❌ Sai rồi. Đáp án: ${correctWord.vietnamese}`;
@@ -874,6 +1053,11 @@
   }
 
   function isTypingCorrect(input, word) {
+    if (isEnglish()) {
+      const typed = input.trim().toLowerCase().replace(/\s+/g, " ");
+      if (!typed) return false;
+      return getTypingAnswers(word).some(w => w.hanzi.toLowerCase() === typed);
+    }
     const hanzi = normalizeHanzi(input);
     const pinyin = normalizePinyin(input);
     if (!hanzi) return false;
@@ -929,7 +1113,9 @@
     document.getElementById("btn-typing-skip").disabled = true;
 
     const feedback = document.getElementById("typing-feedback");
-    const answers = getTypingAnswers(q).map(w => `${w.hanzi} (${w.pinyin})`).join(" / ");
+    const answers = getTypingAnswers(q)
+      .map(w => (w.pinyin ? `${w.hanzi} (${w.pinyin})` : w.hanzi))
+      .join(" / ");
     if (correct) {
       typingState.score++;
       document.getElementById("typing-score").textContent = typingState.score;
@@ -975,7 +1161,9 @@
       if (!typingState || typingState.answered) return;
       const q = typingState.questions[typingState.current];
       const hint = document.getElementById("typing-hint");
-      hint.textContent = `Pinyin: ${q.pinyin}`;
+      hint.textContent = isEnglish()
+        ? (q.pinyin ? `Phiên âm: ${q.pinyin}` : `Gợi ý: ${q.hanzi.slice(0, 1)}...`)
+        : `Pinyin: ${q.pinyin}`;
       hint.classList.remove("hidden");
       document.getElementById("typing-input").focus();
     });
@@ -999,13 +1187,134 @@
     if (pronounceTotal) pronounceTotal.textContent = total;
   }
 
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function updateLanguageCopy() {
+    const english = isEnglish();
+    document.body.classList.toggle("lang-en", english);
+    document.body.classList.toggle("lang-zh", !english);
+    document.documentElement.lang = "vi";
+
+    setText("page-title", english ? "Học Tiếng Anh A1–A2 ❤️" : "Học Tiếng Trung HSK 3.0 ❤️");
+    setText("logo-icon", english ? "En" : "中");
+    setText("logo-title", english ? "Học Tiếng Anh" : "Học Tiếng Trung");
+    setText("logo-subtitle", english ? "CEFR · A1–A2" : "HSK 3.0 · Cấp 1–3");
+    setText("welcome-title", english ? "Hello! Xin chào!" : "Xin chào! 你好!");
+    setText(
+      "welcome-text",
+      english
+        ? "Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Anh A1–A2 một cách vui vẻ và dễ hiểu."
+        : "Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Trung HSK 3.0 cấp 1–3 một cách vui vẻ và dễ hiểu."
+    );
+    setText("feature-vocab-count", english ? `${EN_VOCABULARY.length} từ` : "1000 từ");
+    setText("feature-vocab-level", english ? "CEFR A1–A2" : "HSK 3.0 cấp 1–3");
+    setText("nav-sentence", english ? "📝 Câu tiếng Anh" : "📝 Câu HSK1");
+    setText("home-sentence-btn", english ? "Học câu tiếng Anh →" : "Học câu HSK1 →");
+    setText(
+      "learn-subtitle",
+      english
+        ? "CEFR-J A1–A2 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
+        : "HSK 3.0 theo đề cương 11/2025 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
+    );
+    setText("sentence-title", english ? "📝 Học câu tiếng Anh" : "📝 Học câu HSK1");
+    setText(
+      "pronounce-tip",
+      english
+        ? "💡 Mẹo: Nghe kỹ trọng âm và âm cuối — tiếng Anh khác tiếng Việt ở nhiều phụ âm"
+        : "💡 Mẹo: Nghe kỹ thanh điệu (tone) — tiếng Trung có 4 thanh + thanh nhẹ"
+    );
+    setText(
+      "quiz-subtitle",
+      english ? "Chọn nghĩa tiếng Việt đúng của từ tiếng Anh" : "Chọn nghĩa tiếng Việt đúng của từ tiếng Trung"
+    );
+    setText("typing-title", english ? "⌨️ Luyện gõ từ tiếng Anh" : "⌨️ Luyện gõ chữ Hán");
+    setText(
+      "typing-subtitle",
+      english
+        ? "Xem nghĩa tiếng Việt → gõ từ tiếng Anh → kiểm tra"
+        : "Xem nghĩa tiếng Việt → gõ chữ Hán (hoặc pinyin) → kiểm tra"
+    );
+    setText("typing-label", english ? "Gõ từ tiếng Anh có nghĩa:" : "Gõ từ tiếng Trung có nghĩa:");
+    setText("btn-typing-hint", english ? "💡 Gợi ý phiên âm" : "💡 Gợi ý pinyin");
+
+    const search = document.getElementById("search-input");
+    if (search) {
+      search.placeholder = english
+        ? "Tìm từ (tiếng Việt, tiếng Anh, phiên âm)..."
+        : "Tìm từ (tiếng Việt, pinyin, chữ Hán)...";
+    }
+    const typingInput = document.getElementById("typing-input");
+    if (typingInput) {
+      typingInput.lang = english ? "en" : "zh-CN";
+      typingInput.placeholder = english ? "Gõ từ tiếng Anh..." : "Gõ chữ Hán hoặc pinyin...";
+    }
+
+    document.getElementById("nav-pinyin")?.classList.toggle("hidden-lang", english);
+    document.getElementById("feature-pinyin")?.classList.toggle("hidden-lang", english);
+    document.getElementById("home-pinyin-btn")?.classList.toggle("hidden-lang", english);
+    document.getElementById("nav-grammar")?.classList.toggle("hidden-lang", !english);
+    document.getElementById("feature-grammar")?.classList.toggle("hidden-lang", !english);
+    document.getElementById("home-grammar-btn")?.classList.toggle("hidden-lang", !english);
+
+    document.querySelectorAll("[data-study-lang]").forEach(btn => {
+      const active = btn.dataset.studyLang === studyLang;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  function applyStudyLang(nextLang) {
+    studyLang = nextLang === "en" ? "en" : "zh";
+    saveStudyLang();
+    vocabLevel = loadVocabLevel();
+    learnedWords = loadLearned();
+    sentenceMastered = loadSentenceMastered();
+    sentenceProgress = loadSentenceProgress();
+    sentenceSettings = loadSentenceSettings();
+    sentenceShowMeaning = false;
+    pronounceIndex = 0;
+
+    updateLanguageCopy();
+    renderVocabLevelButtons();
+    renderVocabGrid(document.getElementById("search-input")?.value || "");
+    refreshSentenceCourseSelect();
+    if (!getSentenceCourses().some(course => course.courseId === sentenceSettings.courseId)) {
+      sentenceSettings.courseId = getSentenceCourses()[0]?.courseId || "";
+      saveSentenceSettings();
+    }
+    setSentenceMode(sentenceSettings.mode);
+    renderSentenceCourseView();
+    startSentenceQuiz();
+    updatePronounceCard();
+    startQuiz();
+    startTyping();
+    updateVocabTotal();
+    updateProgressBadge();
+
+    const activeSection = document.querySelector(".section.active")?.id;
+    if (isEnglish() && activeSection === "pinyin") showSection("home");
+    if (!isEnglish() && activeSection === "grammar") showSection("home");
+  }
+
+  function setupStudyLang() {
+    document.querySelectorAll("[data-study-lang]").forEach(btn => {
+      btn.addEventListener("click", () => applyStudyLang(btn.dataset.studyLang));
+    });
+  }
+
   function init() {
     initSpeech();
+    setupStudyLang();
     setupNavigation();
     setupVocabLevel();
+    updateLanguageCopy();
     renderVocabGrid();
     setupSearch();
     setupPinyin();
+    setupGrammar();
     setupSentenceLearning();
     setupPronounce();
     setupQuiz();
