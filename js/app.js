@@ -5,12 +5,18 @@
   const LANG_KEY = "study-language";
   const STORAGE_KEY = "hsk1-learned-words";
   const VOCAB_LEVEL_KEY = "hsk-vocab-level";
+  const VOCAB_TOPIC_KEY = "hsk-vocab-topic";
+  const VOCAB_PART_KEY = "hsk-vocab-part";
   const SENTENCE_SETTINGS_KEY = "hsk1-sentence-settings";
   const SENTENCE_MASTERED_KEY = "hsk1-sentence-mastered";
   const SENTENCE_PROGRESS_KEY = "hsk1-sentence-progress";
   const SENTENCE_LAST_SCORE_KEY = "hsk1-sentence-last-score";
   const EN_STORAGE_KEY = "en-learned-words";
   const EN_VOCAB_LEVEL_KEY = "en-vocab-level";
+  const EN_VOCAB_TOPIC_KEY = "en-vocab-topic";
+  const EN_VOCAB_PART_KEY = "en-vocab-part";
+  const TOPIC_PART_SIZE = 36;
+  const TOPIC_SECTIONS = ["learn", "pronounce", "quiz", "typing"];
   const EN_SENTENCE_SETTINGS_KEY = "en-sentence-settings";
   const EN_SENTENCE_MASTERED_KEY = "en-sentence-mastered";
   const EN_SENTENCE_PROGRESS_KEY = "en-sentence-progress";
@@ -20,6 +26,8 @@
 
   let studyLang = loadStudyLang();
   let vocabLevel = loadVocabLevel();
+  let vocabTopic = "all";
+  let vocabPart = "all";
   let learnedWords = loadLearned();
   let sentenceMastered = loadSentenceMastered();
   let sentenceProgress = loadSentenceProgress();
@@ -32,9 +40,14 @@
   let chineseVoice = null;
   let englishVoice = null;
   let grammarGroup = "tenses";
+  let grammarLevel = "a1a2";
 
   function isEnglish() {
     return studyLang === "en";
+  }
+
+  function englishLevelLabel(level) {
+    return { 1: "A1", 2: "A2", 3: "B1", 4: "B2" }[level] || `Cấp ${level}`;
   }
 
   function getSentenceCourses() {
@@ -284,10 +297,61 @@
     return isEnglish() ? EN_VOCABULARY : HSK_VOCABULARY;
   }
 
-  function getActiveVocabulary() {
+  function getLevelVocabulary() {
     const source = getVocabSource();
     if (vocabLevel === "all") return source;
     return source.filter(word => word.level === Number(vocabLevel));
+  }
+
+  function topicOf(word) {
+    const map = isEnglish() ? EN_WORD_TOPICS : HSK_WORD_TOPICS;
+    return map[word.id] || "other";
+  }
+
+  function getTopicVocabulary(topic = vocabTopic) {
+    const words = getLevelVocabulary();
+    if (topic === "all") return words;
+    return words.filter(word => topicOf(word) === topic);
+  }
+
+  function getTopicPartCount(topic = vocabTopic) {
+    if (topic === "all") return 1;
+    return Math.max(1, Math.ceil(getTopicVocabulary(topic).length / TOPIC_PART_SIZE));
+  }
+
+  function getActiveVocabulary() {
+    const words = getTopicVocabulary();
+    if (vocabTopic === "all" || vocabPart === "all") return words;
+    const start = (Number(vocabPart) - 1) * TOPIC_PART_SIZE;
+    return words.slice(start, start + TOPIC_PART_SIZE);
+  }
+
+  function availableTopics() {
+    const counts = {};
+    getLevelVocabulary().forEach(word => {
+      const topic = topicOf(word);
+      counts[topic] = (counts[topic] || 0) + 1;
+    });
+    return VOCAB_TOPIC_ORDER.filter(topic => counts[topic]).map(topic => ({
+      topic,
+      count: counts[topic],
+      learned: getLevelVocabulary().filter(word => topicOf(word) === topic && isLearned(word)).length
+    }));
+  }
+
+  function ensureVocabTopic() {
+    const topics = availableTopics();
+    if (vocabTopic !== "all" && !topics.some(item => item.topic === vocabTopic)) {
+      vocabTopic = topics[0]?.topic || "all";
+    }
+    const partCount = getTopicPartCount();
+    if (vocabTopic === "all" || partCount <= 1) {
+      vocabPart = "all";
+    } else if (vocabPart !== "all" && (Number(vocabPart) < 1 || Number(vocabPart) > partCount)) {
+      vocabPart = "1";
+    } else if (vocabPart !== "all" && !vocabPart) {
+      vocabPart = "1";
+    }
   }
 
   function loadStudyLang() {
@@ -301,12 +365,25 @@
 
   function loadVocabLevel() {
     const saved = localStorage.getItem(storageKey(VOCAB_LEVEL_KEY, EN_VOCAB_LEVEL_KEY));
-    const allowed = isEnglish() ? ["1", "2", "all"] : ["1", "2", "3", "all"];
+    const allowed = isEnglish() ? ["1", "2", "3", "4", "all"] : ["1", "2", "3", "4", "5", "6", "all"];
     return allowed.includes(saved) ? saved : "1";
   }
 
   function saveVocabLevel() {
     localStorage.setItem(storageKey(VOCAB_LEVEL_KEY, EN_VOCAB_LEVEL_KEY), vocabLevel);
+  }
+
+  function loadVocabTopic() {
+    return localStorage.getItem(storageKey(VOCAB_TOPIC_KEY, EN_VOCAB_TOPIC_KEY)) || "greetings";
+  }
+
+  function saveVocabTopic() {
+    localStorage.setItem(storageKey(VOCAB_TOPIC_KEY, EN_VOCAB_TOPIC_KEY), vocabTopic);
+    localStorage.setItem(storageKey(VOCAB_PART_KEY, EN_VOCAB_PART_KEY), vocabPart);
+  }
+
+  function loadVocabPart() {
+    return localStorage.getItem(storageKey(VOCAB_PART_KEY, EN_VOCAB_PART_KEY)) || "1";
   }
 
   // --- Storage ---
@@ -382,6 +459,14 @@
     if (btn) btn.classList.add("active");
 
     document.getElementById("vocab-level-bar")?.classList.toggle("hidden", name === "grammar");
+    const showTopics = TOPIC_SECTIONS.includes(name);
+    document.getElementById("vocab-topic-bar")?.classList.toggle("hidden", !showTopics);
+    document.getElementById("vocab-part-bar")?.classList.toggle("hidden", !showTopics || vocabTopic === "all" || getTopicPartCount() <= 1);
+
+    if (TOPIC_SECTIONS.includes(name)) {
+      renderVocabTopicButtons();
+      renderVocabPartButtons();
+    }
 
     if (window.HSK1Surprise) {
       window.HSK1Surprise.setActiveSection(name);
@@ -408,7 +493,12 @@
 
   function getGrammarItems() {
     if (typeof EN_GRAMMAR === "undefined") return [];
-    return grammarGroup === "structures" ? EN_GRAMMAR.structures : EN_GRAMMAR.tenses;
+    const pack =
+      grammarLevel === "b1" ? EN_GRAMMAR.b1 :
+      grammarLevel === "b2" ? EN_GRAMMAR.b2 :
+      EN_GRAMMAR;
+    if (!pack) return [];
+    return grammarGroup === "structures" ? pack.structures : pack.tenses;
   }
 
   function renderGrammar() {
@@ -470,6 +560,18 @@
   }
 
   function setupGrammar() {
+    document.querySelectorAll("[data-grammar-level]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        grammarLevel = ["b1", "b2"].includes(btn.dataset.grammarLevel) ? btn.dataset.grammarLevel : "a1a2";
+        document.querySelectorAll("[data-grammar-level]").forEach(tab => {
+          const active = tab.dataset.grammarLevel === grammarLevel;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", active ? "true" : "false");
+        });
+        renderGrammar();
+      });
+    });
+
     document.querySelectorAll("[data-grammar-group]").forEach(btn => {
       btn.addEventListener("click", () => {
         grammarGroup = btn.dataset.grammarGroup === "structures" ? "structures" : "tenses";
@@ -502,14 +604,15 @@
     if (!grid) return;
 
     const q = filter.toLowerCase().trim();
+    const pool = q ? getLevelVocabulary() : getActiveVocabulary();
     const filtered = q
-      ? getActiveVocabulary().filter(
+      ? pool.filter(
           w =>
-            w.hanzi.includes(q) ||
+            w.hanzi.toLowerCase().includes(q) ||
             w.pinyin.toLowerCase().includes(q) ||
             w.vietnamese.toLowerCase().includes(q)
         )
-      : getActiveVocabulary();
+      : pool;
 
     grid.innerHTML = filtered
       .map(
@@ -519,7 +622,7 @@
         <div class="hanzi">${word.hanzi}</div>
         <div class="pinyin">${word.pinyin}</div>
         <div class="vietnamese">${word.vietnamese}</div>
-        ${vocabLevel === "all" && word.level ? `<div class="vocab-level">${isEnglish() ? `A${word.level}` : `HSK${word.level}`}</div>` : ""}
+        ${vocabLevel === "all" && word.level ? `<div class="vocab-level">${isEnglish() ? englishLevelLabel(word.level) : `HSK${word.level}`}</div>` : ""}
       </div>
     `
       )
@@ -546,6 +649,7 @@
         }
 
         saveLearned();
+        renderVocabTopicButtons();
         renderVocabGrid(document.getElementById("search-input")?.value || "");
       });
     });
@@ -566,34 +670,154 @@
     });
   }
 
-  function applyVocabLevel(nextLevel) {
-    vocabLevel = nextLevel;
-    saveVocabLevel();
-    pronounceIndex = 0;
-    syncVocabLevelButtons();
+  function refreshVocabViews() {
+    ensureVocabTopic();
+    renderVocabTopicButtons();
+    renderVocabPartButtons();
     renderVocabGrid(document.getElementById("search-input")?.value || "");
     updatePronounceCard();
     startQuiz();
     startTyping();
     updateVocabTotal();
     updateProgressBadge();
+    updateLearnSubtitle();
+  }
+
+  function applyVocabLevel(nextLevel) {
+    vocabLevel = nextLevel;
+    saveVocabLevel();
+    pronounceIndex = 0;
+    vocabPart = "1";
+    syncVocabLevelButtons();
+    refreshVocabViews();
+    saveVocabTopic();
+  }
+
+  function applyVocabTopic(nextTopic) {
+    vocabTopic = nextTopic;
+    vocabPart = nextTopic === "all" ? "all" : "1";
+    pronounceIndex = 0;
+    saveVocabTopic();
+    refreshVocabViews();
+  }
+
+  function applyVocabPart(nextPart) {
+    vocabPart = nextPart;
+    pronounceIndex = 0;
+    saveVocabTopic();
+    refreshVocabViews();
+  }
+
+  const VOCAB_TOPIC_ICONS = {
+    all: "📚",
+    greetings: "👋",
+    people: "👤",
+    family: "👨‍👩‍👧",
+    numbers: "🔢",
+    time: "🕒",
+    food: "🍜",
+    home: "🏠",
+    school: "🎓",
+    work: "💼",
+    shopping: "🛒",
+    travel: "🚌",
+    nature: "🌤️",
+    health: "🩺",
+    emotion: "❤️",
+    hobby: "⚽",
+    describe: "🎨",
+    verbs: "🏃",
+    function: "🔤",
+    tourism: "🧳",
+    tech: "💻",
+    society: "🏛️",
+    business: "📈",
+    science: "🔬",
+    culture: "🎭",
+    abstract: "💭",
+    other: "🗂️"
+  };
+
+  function topicIcon(topic) {
+    return VOCAB_TOPIC_ICONS[topic] || "🗂️";
+  }
+
+  function renderVocabTopicButtons() {
+    const bar = document.getElementById("vocab-topic-bar");
+    if (!bar) return;
+    const topics = availableTopics();
+    const total = getLevelVocabulary().length;
+    bar.innerHTML = [
+      `<button class="vocab-topic-btn" data-vocab-topic="all" role="tab"><span class="vocab-topic-icon" aria-hidden="true">${topicIcon("all")}</span>Tất cả trong cấp · ${total} từ</button>`,
+      ...topics.map(item =>
+        `<button class="vocab-topic-btn" data-vocab-topic="${item.topic}" role="tab"><span class="vocab-topic-icon" aria-hidden="true">${topicIcon(item.topic)}</span>${VOCAB_TOPIC_LABELS[item.topic]} · ${item.learned}/${item.count}</button>`
+      )
+    ].join("");
+    bar.querySelectorAll("[data-vocab-topic]").forEach(btn => {
+      const active = btn.dataset.vocabTopic === vocabTopic;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.addEventListener("click", () => applyVocabTopic(btn.dataset.vocabTopic));
+    });
+  }
+
+  function renderVocabPartButtons() {
+    const bar = document.getElementById("vocab-part-bar");
+    if (!bar) return;
+    const partCount = getTopicPartCount();
+    const show = TOPIC_SECTIONS.includes(document.querySelector(".section.active")?.id) && vocabTopic !== "all" && partCount > 1;
+    bar.classList.toggle("hidden", !show);
+    if (!show) {
+      bar.innerHTML = "";
+      return;
+    }
+    const buttons = [
+      `<button class="vocab-part-btn" data-vocab-part="all" role="tab">Cả chủ đề · ${getTopicVocabulary().length} từ</button>`
+    ];
+    for (let i = 1; i <= partCount; i++) {
+      const start = (i - 1) * TOPIC_PART_SIZE + 1;
+      const end = Math.min(i * TOPIC_PART_SIZE, getTopicVocabulary().length);
+      buttons.push(`<button class="vocab-part-btn" data-vocab-part="${i}" role="tab">Phần ${i} · ${start}–${end}</button>`);
+    }
+    bar.innerHTML = buttons.join("");
+    bar.querySelectorAll("[data-vocab-part]").forEach(btn => {
+      const active = btn.dataset.vocabPart === vocabPart;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+      btn.addEventListener("click", () => applyVocabPart(btn.dataset.vocabPart));
+    });
+  }
+
+  function updateLearnSubtitle() {
+    const topicLabel = vocabTopic === "all"
+      ? `${topicIcon("all")} Tất cả trong cấp`
+      : `${topicIcon(vocabTopic)} ${VOCAB_TOPIC_LABELS[vocabTopic]}`;
+    const partLabel = vocabTopic !== "all" && vocabPart !== "all" && getTopicPartCount() > 1 ? ` · Phần ${vocabPart}` : "";
+    const prefix = isEnglish() ? "CEFR-J A1–B2" : "HSK 3.0 cấp 1–6";
+    setText("learn-subtitle", `${prefix} · ${topicLabel}${partLabel} · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ`);
   }
 
   function renderVocabLevelButtons() {
     const bar = document.getElementById("vocab-level-bar");
     if (!bar) return;
     const source = getVocabSource();
+    const countLevel = level => source.filter(word => word.level === level).length;
     const buttons = isEnglish()
       ? [
-          { level: "1", label: `A1 · ${source.filter(word => word.level === 1).length} từ` },
-          { level: "2", label: `A2 · ${source.filter(word => word.level === 2).length} từ` },
+          { level: "1", label: `A1 · ${countLevel(1)} từ` },
+          { level: "2", label: `A2 · ${countLevel(2)} từ` },
+          { level: "3", label: `B1 · ${countLevel(3)} từ` },
+          { level: "4", label: `B2 · ${countLevel(4)} từ` },
           { level: "all", label: `Tất cả · ${source.length} từ` }
         ]
       : [
-          { level: "1", label: "HSK1 · 300 từ" },
-          { level: "2", label: "HSK2 · 200 từ" },
-          { level: "3", label: "HSK3 · 500 từ" },
-          { level: "all", label: "Tất cả · 1000 từ" }
+          { level: "1", label: `HSK1 · ${countLevel(1)} từ` },
+          { level: "2", label: `HSK2 · ${countLevel(2)} từ` },
+          { level: "3", label: `HSK3 · ${countLevel(3)} từ` },
+          { level: "4", label: `HSK4 · ${countLevel(4)} từ` },
+          { level: "5", label: `HSK5 · ${countLevel(5)} từ` },
+          { level: "6", label: `HSK6 · ${countLevel(6)} từ` },
+          { level: "all", label: `Tất cả · ${source.length} từ` }
         ];
     bar.innerHTML = buttons
       .map(item => `<button class="vocab-level-btn" data-vocab-level="${item.level}" role="tab">${item.label}</button>`)
@@ -605,7 +829,12 @@
   }
 
   function setupVocabLevel() {
+    vocabTopic = loadVocabTopic();
+    vocabPart = loadVocabPart();
+    ensureVocabTopic();
     renderVocabLevelButtons();
+    renderVocabTopicButtons();
+    renderVocabPartButtons();
   }
 
   // --- Sentence learning ---
@@ -1198,26 +1427,26 @@
     document.body.classList.toggle("lang-zh", !english);
     document.documentElement.lang = "vi";
 
-    setText("page-title", english ? "Học Tiếng Anh A1–A2 ❤️" : "Học Tiếng Trung HSK 3.0 ❤️");
+    setText("page-title", english ? "Học Tiếng Anh A1–B2 ❤️" : "Học Tiếng Trung HSK 3.0 ❤️");
     setText("logo-icon", english ? "En" : "中");
     setText("logo-title", english ? "Học Tiếng Anh" : "Học Tiếng Trung");
-    setText("logo-subtitle", english ? "CEFR · A1–A2" : "HSK 3.0 · Cấp 1–3");
+    setText("logo-subtitle", english ? "CEFR · A1–B2" : "HSK 3.0 · Cấp 1–6");
     setText("welcome-title", english ? "Hello! Xin chào!" : "Xin chào! 你好!");
     setText(
       "welcome-text",
       english
-        ? "Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Anh A1–A2 một cách vui vẻ và dễ hiểu."
-        : "Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Trung HSK 3.0 cấp 1–3 một cách vui vẻ và dễ hiểu."
+        ? "Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Anh A1–B2 một cách vui vẻ và dễ hiểu."
+        : "Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Trung HSK 3.0 cấp 1–6 một cách vui vẻ và dễ hiểu."
     );
-    setText("feature-vocab-count", english ? `${EN_VOCABULARY.length} từ` : "1000 từ");
-    setText("feature-vocab-level", english ? "CEFR A1–A2" : "HSK 3.0 cấp 1–3");
+    setText("feature-vocab-count", english ? `${EN_VOCABULARY.length} từ` : `${HSK_VOCABULARY.length} từ`);
+    setText("feature-vocab-level", english ? "CEFR A1–B2" : "HSK 3.0 cấp 1–6");
     setText("nav-sentence", english ? "📝 Câu tiếng Anh" : "📝 Câu HSK1");
     setText("home-sentence-btn", english ? "Học câu tiếng Anh →" : "Học câu HSK1 →");
     setText(
       "learn-subtitle",
       english
-        ? "CEFR-J A1–A2 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
-        : "HSK 3.0 theo đề cương 11/2025 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
+        ? "CEFR-J A1–B2 · Học theo chủ đề · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
+        : "HSK 3.0 cấp 1–6 · Học theo chủ đề · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
     );
     setText("sentence-title", english ? "📝 Học câu tiếng Anh" : "📝 Học câu HSK1");
     setText(
@@ -1270,6 +1499,8 @@
     studyLang = nextLang === "en" ? "en" : "zh";
     saveStudyLang();
     vocabLevel = loadVocabLevel();
+    vocabTopic = loadVocabTopic();
+    vocabPart = loadVocabPart();
     learnedWords = loadLearned();
     sentenceMastered = loadSentenceMastered();
     sentenceProgress = loadSentenceProgress();
@@ -1279,7 +1510,7 @@
 
     updateLanguageCopy();
     renderVocabLevelButtons();
-    renderVocabGrid(document.getElementById("search-input")?.value || "");
+    refreshVocabViews();
     refreshSentenceCourseSelect();
     if (!getSentenceCourses().some(course => course.courseId === sentenceSettings.courseId)) {
       sentenceSettings.courseId = getSentenceCourses()[0]?.courseId || "";
@@ -1311,7 +1542,7 @@
     setupNavigation();
     setupVocabLevel();
     updateLanguageCopy();
-    renderVocabGrid();
+    refreshVocabViews();
     setupSearch();
     setupPinyin();
     setupGrammar();

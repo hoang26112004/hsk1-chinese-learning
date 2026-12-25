@@ -1,5 +1,5 @@
 /**
- * Build English A1-A2 vocabulary for the static site.
+ * Build English A1-B2 vocabulary for the static site.
  *
  * Word list: CEFR-J Wordlist Version 1.6, Tono Laboratory, TUFS.
  * Vietnamese glosses + IPA: Skypedia English-Vietnamese dictionary (CC BY-SA).
@@ -298,7 +298,238 @@ const MANUAL_GLOSS = {
   close: "đóng; gần",
   fine: "ổn, tốt; tiền phạt",
   letter: "lá thư, chữ cái",
-  "thank you": "cảm ơn bạn"
+  "thank you": "cảm ơn bạn",
+  aborigine: "thổ dân, người bản địa",
+  "air force": "không quân",
+  babysit: "trông trẻ",
+  babysitter: "người trông trẻ",
+  "bank account": "tài khoản ngân hàng",
+  "because of": "bởi vì, do",
+  blogger: "người viết blog",
+  bore: "làm chán; lỗ khoan",
+  bound: "bị ràng buộc; chắc chắn",
+  cashpoint: "máy rút tiền ATM",
+  "cd-rom": "đĩa CD-ROM",
+  "central heating": "hệ thống sưởi trung tâm",
+  "chat show": "chương trình trò chuyện",
+  "check-in counter": "quầy làm thủ tục",
+  "check-in desk": "quầy làm thủ tục",
+  checkout: "quầy thanh toán; trả phòng",
+  "chest of drawers": "tủ ngăn kéo",
+  counseling: "sự tư vấn",
+  "definite article": "mạo từ xác định",
+  "disc jockey": "DJ, người dẫn nhạc",
+  eco: "sinh thái",
+  emotionally: "về mặt cảm xúc",
+  "extreme sports": "thể thao mạo hiểm",
+  "face to face": "mặt đối mặt",
+  "face-to-face": "mặt đối mặt",
+  faraway: "xa xôi",
+  freshman: "sinh viên năm nhất",
+  "ground floor": "tầng trệt",
+  hairdryer: "máy sấy tóc",
+  "heart attack": "cơn đau tim",
+  hearted: "có lòng..., có tâm...",
+  "identity card": "thẻ căn cước, chứng minh thư",
+  "indefinite article": "mạo từ không xác định",
+  "instead of": "thay vì",
+  lifeguard: "nhân viên cứu hộ",
+  "message board": "bảng tin nhắn",
+  "mixing bowl": "tô trộn",
+  "modal verb": "động từ khuyết thiếu",
+  mountaintop: "đỉnh núi",
+  ness: "hậu tố tạo danh từ chỉ tính chất",
+  nightlife: "cuộc sống về đêm",
+  northeastern: "thuộc đông bắc",
+  northwestern: "thuộc tây bắc",
+  noticeboard: "bảng thông báo",
+  oneself: "chính mình",
+  "ought to": "nên",
+  "phrasal verb": "cụm động từ",
+  "primary school": "trường tiểu học",
+  "public transport": "giao thông công cộng",
+  rainforest: "rừng mưa nhiệt đới",
+  recycled: "đã tái chế",
+  refreshments: "đồ ăn nhẹ, đồ uống",
+  "remote control": "điều khiển từ xa",
+  schoolteacher: "giáo viên",
+  "science fiction": "khoa học viễn tưởng",
+  seawater: "nước biển",
+  "second-hand": "đã qua sử dụng, cũ",
+  "secondary school": "trường trung học",
+  snowboard: "ván trượt tuyết",
+  "social networking": "mạng xã hội",
+  southeast: "đông nam",
+  storyteller: "người kể chuyện",
+  sweatshirt: "áo nỉ dài tay",
+  swollen: "bị sưng",
+  takeaway: "đồ ăn mang về",
+  takeoff: "sự cất cánh",
+  teammate: "đồng đội",
+  teen: "thiếu niên",
+  tracksuit: "bộ đồ thể thao",
+  traditionally: "theo truyền thống",
+  "traffic jam": "tắc đường",
+  "travel agent": "nhân viên đại lý du lịch",
+  underage: "chưa đủ tuổi",
+  "up-to-date": "cập nhật, hiện đại",
+  uplifted: "được nâng lên; phấn chấn",
+  "used to": "đã từng, quen với",
+  "video clip": "đoạn video ngắn",
+  washbowl: "chậu rửa",
+  "well-dressed": "ăn mặc đẹp",
+  wetland: "vùng đất ngập nước",
+  worn: "đã mòn, đã mặc",
+  wristwatch: "đồng hồ đeo tay",
+  written: "đã viết, bằng văn bản",
+  anchorman: "nam biên tập viên dẫn chương trình",
+  anchorperson: "người dẫn chương trình",
+  antibacterial: "kháng khuẩn",
+  barbershop: "tiệm cắt tóc nam",
+  bathhouse: "nhà tắm công cộng",
+  bestseller: "sách bán chạy",
+  bio: "sinh học; tiểu sử ngắn",
+  birdcage: "lồng chim",
+  "brother-in-law": "anh/em rể, anh/em chồng/vợ",
+  cannonball: "đạn đại bác",
+  "carbon dioxide": "khí cacbonic",
+  "carbon footprint": "dấu chân carbon",
+  "carbon monoxide": "khí CO, khí than",
+  carpool: "đi chung xe",
+  catalog: "danh mục, catalô",
+  citywide: "toàn thành phố",
+  "climate change": "biến đổi khí hậu",
+  conferencing: "họp trực tuyến",
+  countrywide: "toàn quốc",
+  cyberaddict: "người nghiện mạng",
+  cybercafe: "quán cà phê internet",
+  cyberpet: "thú cưng ảo",
+  cyberschool: "trường học trực tuyến",
+  "de facto": "trên thực tế",
+  downsize: "cắt giảm quy mô",
+  electronically: "bằng điện tử",
+  "environmentally friendly": "thân thiện với môi trường",
+  facilities: "cơ sở vật chất, tiện nghi",
+  fascinated: "bị cuốn hút",
+  "father-in-law": "bố chồng, bố vợ",
+  ferryboat: "phà",
+  fireplace: "lò sưởi",
+  "first language": "tiếng mẹ đẻ",
+  "first person": "ngôi thứ nhất",
+  furor: "sự phẫn nộ, sự náo động",
+  giveaway: "món quà tặng; sự để lộ",
+  "global warming": "sự nóng lên toàn cầu",
+  glocal: "vừa toàn cầu vừa địa phương",
+  "hard drive": "ổ cứng",
+  haunting: "ám ảnh, khó quên",
+  "health care": "chăm sóc sức khỏe, y tế",
+  heartbreaking: "đau lòng",
+  heartwarming: "ấm lòng",
+  infected: "bị nhiễm",
+  "inverted commas": "dấu ngoặc kép",
+  jeweler: "thợ kim hoàn",
+  laborer: "người lao động chân tay",
+  "last minute": "phút cuối",
+  "last-minute": "vào phút cuối",
+  "martial art": "võ thuật",
+  "mother-in-law": "mẹ chồng, mẹ vợ",
+  motivated: "có động lực",
+  "native speaker": "người bản ngữ",
+  negatively: "một cách tiêu cực",
+  neighboring: "lân cận",
+  netsurfer: "người lướt mạng",
+  nightclub: "hộp đêm",
+  "non-smoking": "không hút thuốc",
+  nonprofessional: "không chuyên nghiệp",
+  olympia: "Olympia",
+  ounce: "ao-xơ, đơn vị đo khoảng 28g",
+  "owing to": "do, bởi vì",
+  petrified: "hóa đá; khiếp sợ",
+  ph: "độ pH",
+  "point of view": "quan điểm, góc nhìn",
+  "polar bear": "gấu Bắc Cực",
+  polity: "thể chế chính trị",
+  rainstorm: "cơn mưa bão",
+  salsa: "nước sốt salsa; điệu salsa",
+  "second person": "ngôi thứ hai",
+  "semi-final": "bán kết",
+  showbiz: "làng giải trí",
+  showcase: "tủ trưng bày; giới thiệu",
+  "sister-in-law": "chị/em dâu, chị/em chồng/vợ",
+  skillfully: "một cách khéo léo",
+  smokestack: "ống khói nhà máy",
+  "son-in-law": "con rể",
+  soundtrack: "nhạc phim",
+  soybean: "đậu nành",
+  spellbound: "bị mê hoặc",
+  starving: "đói lả",
+  tablecloth: "khăn trải bàn",
+  teaspoon: "thìa cà phê",
+  temporarily: "tạm thời",
+  "third person": "ngôi thứ ba",
+  tortoiseshell: "đồi mồi",
+  unclearly: "không rõ ràng",
+  undreamed: "không tưởng tượng nổi",
+  unimaginably: "không thể tưởng tượng được",
+  "virtual reality": "thực tế ảo",
+  wartime: "thời chiến",
+  "well-organized": "có tổ chức tốt",
+  woodcarving: "nghề/chạm khắc gỗ",
+  wordlessly: "không nói lời nào",
+  workbench: "bàn thợ",
+  worktable: "bàn làm việc",
+  worldview: "thế giới quan",
+  wornout: "mòn cũ, kiệt sức",
+  abroad: "ở nước ngoài",
+  aboard: "trên tàu, trên máy bay",
+  absent: "vắng mặt",
+  absolute: "tuyệt đối",
+  absolutely: "hoàn toàn, tuyệt đối",
+  abstract: "trừu tượng",
+  academic: "học thuật",
+  accessible: "dễ tiếp cận",
+  accessory: "phụ kiện",
+  "according to": "theo như",
+  acknowledgment: "sự xác nhận, lời cảm ơn",
+  acknowledgement: "sự xác nhận, lời cảm ơn",
+  acquaintance: "người quen",
+  active: "năng động, tích cực",
+  abandoned: "bị bỏ rơi",
+  aboriginal: "bản địa",
+  abuse: "lạm dụng, ngược đãi",
+  accessibility: "khả năng tiếp cận",
+  actively: "một cách tích cực",
+  actual: "thực tế",
+  acute: "cấp tính, sâu sắc",
+  adaptable: "dễ thích nghi",
+  adopted: "được nhận nuôi, đã được chọn",
+  advent: "sự xuất hiện, sự đến",
+  yawn: "ngáp",
+  yearn: "khao khát",
+  zip: "khóa kéo, phóng nhanh",
+  account: "tài khoản, bản tường thuật",
+  access: "quyền truy cập, lối vào",
+  aluminum: "nhôm",
+  daytime: "ban ngày",
+  inhabit: "sinh sống ở",
+  inventor: "nhà phát minh",
+  relieved: "nhẹ nhõm",
+  unofficial: "không chính thức",
+  worthwhile: "đáng giá, đáng làm",
+  confusing: "gây bối rối",
+  simultaneously: "đồng thời",
+  provided: "miễn là, với điều kiện",
+  beef: "thịt bò",
+  behind: "phía sau",
+  being: "sinh vật, sự tồn tại",
+  beside: "bên cạnh",
+  blank: "để trống, trống",
+  blue: "màu xanh dương",
+  bottom: "đáy, phía dưới",
+  birth: "sự sinh ra",
+  ox: "con bò đực",
+  worst: "tệ nhất",
+  abandoned: "bị bỏ rơi"
 };
 
 const SKIP_WORDS = new Set(["'m", "'re", "'ve", "'ll", "'d"]);
@@ -451,7 +682,12 @@ function loadLevel(sheetFile, level, shared) {
 
 function build() {
   const shared = loadSharedStrings();
-  const raw = [...loadLevel("sheet3.xml", 1, shared), ...loadLevel("sheet4.xml", 2, shared)];
+  const raw = [
+    ...loadLevel("sheet3.xml", 1, shared),
+    ...loadLevel("sheet4.xml", 2, shared),
+    ...loadLevel("sheet5.xml", 3, shared),
+    ...loadLevel("sheet6.xml", 4, shared)
+  ];
   const byWord = new Map();
   for (const item of raw) {
     const key = item.headword.toLowerCase();
@@ -461,6 +697,17 @@ function build() {
     } else {
       current.level = Math.min(current.level, item.level);
       if (item.pos) current.pos.add(item.pos);
+    }
+  }
+
+  const currentGloss = new Map();
+  const currentVocabPath = path.join(root, "js", "english-vocabulary.js");
+  if (fs.existsSync(currentVocabPath)) {
+    const src = fs.readFileSync(currentVocabPath, "utf8");
+    const re = /hanzi:\s*"([^"]+)",\s*pinyin:\s*"([^"]*)",\s*vietnamese:\s*"([^"]+)"/g;
+    let match;
+    while ((match = re.exec(src))) {
+      currentGloss.set(match[1].toLowerCase(), match[3]);
     }
   }
 
@@ -489,10 +736,23 @@ function build() {
   for (const item of sorted) {
     const key = item.headword.toLowerCase();
     if (SKIP_WORDS.has(key)) continue;
-    const dict = findWord.get(item.headword) || findWord.get(key);
+    const variants = [
+      item.headword,
+      key,
+      key.replace(/-/g, " "),
+      key.replace(/\s+/g, "-"),
+      key.replace(/our/g, "or"),
+      key.replace(/ise$/g, "ize"),
+      key.replace(/isation$/g, "ization")
+    ];
+    let dict = null;
+    for (const variant of variants) {
+      dict = findWord.get(variant);
+      if (dict) break;
+    }
     const defs = dict ? findDefs.all(dict.id) : [];
     const ipaRows = dict ? findIpa.all(dict.id) : [];
-    const vietnamese = MANUAL_GLOSS[key] || flashcardGloss.get(key) || pickGloss(defs, [...item.pos]);
+    const vietnamese = MANUAL_GLOSS[key] || currentGloss.get(key) || flashcardGloss.get(key) || pickGloss(defs, [...item.pos]);
     if (!vietnamese) {
       missing.push(item.headword);
       continue;
@@ -508,11 +768,13 @@ function build() {
 
   const counts = {
     a1: words.filter(word => word.level === 1).length,
-    a2: words.filter(word => word.level === 2).length
+    a2: words.filter(word => word.level === 2).length,
+    b1: words.filter(word => word.level === 3).length,
+    b2: words.filter(word => word.level === 4).length
   };
 
   const lines = [
-    "// English vocabulary, CEFR A1-A2, with Vietnamese translations",
+    "// English vocabulary, CEFR A1-B2, with Vietnamese translations",
     "// Word list: CEFR-J Wordlist Version 1.6, Tono Laboratory, Tokyo University of Foreign Studies",
     "// Vietnamese glosses: learner notes + flashcard dataset + Skypedia English-Vietnamese dictionary (CC BY-SA)",
     "// IPA: Skypedia English-Vietnamese dictionary (CC BY-SA)",
@@ -527,10 +789,10 @@ function build() {
   fs.writeFileSync(path.join(root, "js", "english-vocabulary.js"), lines.join("\n"), "utf8");
   fs.writeFileSync(
     path.join(dataDir, "english-build-report.json"),
-    JSON.stringify({ total: words.length, counts, missingCount: missing.length, missing: missing.slice(0, 80) }, null, 2),
+    JSON.stringify({ total: words.length, counts, missingCount: missing.length, missing }, null, 2),
     "utf8"
   );
-  console.log(`Wrote ${words.length} entries (A1 ${counts.a1}, A2 ${counts.a2})`);
+  console.log(`Wrote ${words.length} entries (A1 ${counts.a1}, A2 ${counts.a2}, B1 ${counts.b1}, B2 ${counts.b2})`);
   console.log(`Missing glosses: ${missing.length}`);
   if (missing.length) console.log(missing.slice(0, 40).join(", "));
 }

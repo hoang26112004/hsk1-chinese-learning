@@ -1,5 +1,5 @@
 /**
- * Build HSK 3.0 levels 1-3 vocabulary for the static site.
+ * Build HSK 3.0 levels 1-6 vocabulary for the static site.
  *
  * Word list: November 2025 HSK exam syllabus (中外语言交流合作中心),
  * cross-checked against the official PDF extract.
@@ -127,7 +127,12 @@ const MANUAL_GLOSS = {
   "船|chuán": "thuyền, tàu",
   "碗|wǎn": "bát, chén",
   "纸|zhǐ": "giấy",
-  "点|diǎn|动、（名、量）": "gọi món, chọn"
+  "点|diǎn|动、（名、量）": "gọi món, chọn",
+  "大厦|dàshà": "tòa nhà lớn, cao ốc",
+  "不已|bùyǐ": "không ngớt, mãi không thôi",
+  "新媒体|xīnméitǐ": "truyền thông mới",
+  "新能源|xīnnéngyuán": "năng lượng mới",
+  "诸多|zhūduō": "nhiều, đủ thứ"
 };
 
 function parseCsv(text) {
@@ -300,8 +305,20 @@ function lookupCvdict(cvdict, hanzi, pinyin, pos = "") {
   return "";
 }
 
+function parseCurrentById(filePath) {
+  const map = new Map();
+  if (!fs.existsSync(filePath)) return map;
+  const src = fs.readFileSync(filePath, "utf8");
+  const re = /\{\s*id:\s*(\d+),\s*hanzi:\s*"([^"]+)",\s*pinyin:\s*"([^"]+)",\s*vietnamese:\s*"([^"]+)"/g;
+  let match;
+  while ((match = re.exec(src))) {
+    map.set(Number(match[1]), match[4]);
+  }
+  return map;
+}
+
 function loadOfficialWords() {
-  const files = ["hsk-1.csv", "hsk-2.csv", "hsk-3.csv"];
+  const files = ["hsk-1.csv", "hsk-2.csv", "hsk-3.csv", "hsk-4.csv", "hsk-5.csv", "hsk-6.csv"];
   const words = [];
   for (const file of files) {
     const rows = parseCsv(fs.readFileSync(path.join(dataDir, file), "utf8"));
@@ -331,15 +348,15 @@ function verifyAgainstSyllabus(words) {
 
 function build() {
   const official = loadOfficialWords();
-  if (official.length !== 1000) {
-    throw new Error(`Expected 1000 HSK 1-3 entries, got ${official.length}`);
+  if (official.length !== 5400) {
+    throw new Error(`Expected 5400 HSK 1-6 entries, got ${official.length}`);
   }
 
-  const counts = { 1: 0, 2: 0, 3: 0 };
+  const counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
   official.forEach(word => {
     counts[word.level] += 1;
   });
-  if (counts[1] !== 300 || counts[2] !== 200 || counts[3] !== 500) {
+  if (counts[1] !== 300 || counts[2] !== 200 || counts[3] !== 500 || counts[4] !== 1000 || counts[5] !== 1600 || counts[6] !== 1800) {
     throw new Error(`Unexpected level counts: ${JSON.stringify(counts)}`);
   }
 
@@ -349,6 +366,7 @@ function build() {
     verification.missing.forEach(word => console.warn(`- ${word.id} ${word.hanzi}`));
   }
 
+  const currentGloss = parseCurrentById(path.join(root, "js", "vocabulary.js"));
   const oldGloss = parseOldVocabulary(path.join(root, "js", "vocabulary.js"));
   const cvdict = parseCvdict(path.join(dataDir, "CVDICT.u8"));
   const missing = [];
@@ -356,6 +374,7 @@ function build() {
   const built = official.map(word => {
     const key = `${word.hanzi}|${normalizePinyin(word.pinyin)}`;
     const vietnamese =
+      currentGloss.get(word.id) ||
       MANUAL_GLOSS[`${key}|${word.pos}`] ||
       MANUAL_GLOSS[key] ||
       MANUAL_GLOSS[`${word.hanzi}|${word.pinyin}`] ||
@@ -375,7 +394,7 @@ function build() {
 
   const outputWords = built;
   const lines = [
-    "// HSK 3.0 vocabulary, levels 1-3, with Vietnamese translations",
+    "// HSK 3.0 vocabulary, levels 1-6, with Vietnamese translations",
     "// Word list: Syllabus for the Chinese Proficiency Test, November 2025",
     "// Vietnamese glosses: site notes + CVDICT (CC BY-SA 4.0, Phong Phan)",
     "const HSK_VOCABULARY = ["

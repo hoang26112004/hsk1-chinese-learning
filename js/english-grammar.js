@@ -1,4 +1,4 @@
-// English A1-A2 grammar notes for Vietnamese learners
+// English A1-B2 grammar notes for Vietnamese learners
 // Original study notes: tenses and basic structures
 const EN_GRAMMAR = {
   tenses: [

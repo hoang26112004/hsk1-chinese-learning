@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title id="page-title">Học Tiếng Trung HSK 3.0 ❤️</title>
-  <meta name="description" content="Website học tiếng Trung HSK 3.0 cấp 1-3 và tiếng Anh A1-A2 - luyện phát âm và tương tác">
+  <meta name="description" content="Website học tiếng Trung HSK 3.0 cấp 1-6 và tiếng Anh A1-B2 - luyện phát âm và tương tác">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@500;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet">
@@ -18,7 +18,7 @@
           <span class="logo-icon" id="logo-icon">中</span>
           <div>
             <h1 id="logo-title">Học Tiếng Trung</h1>
-            <p id="logo-subtitle">HSK 3.0 · Cấp 1–3</p>
+            <p id="logo-subtitle">HSK 3.0 · Cấp 1–6</p>
           </div>
         </div>
         <div class="progress-badge">
@@ -47,8 +47,14 @@
       <button class="vocab-level-btn active" data-vocab-level="1" role="tab" aria-selected="true">HSK1 · 300 từ</button>
       <button class="vocab-level-btn" data-vocab-level="2" role="tab" aria-selected="false">HSK2 · 200 từ</button>
       <button class="vocab-level-btn" data-vocab-level="3" role="tab" aria-selected="false">HSK3 · 500 từ</button>
-      <button class="vocab-level-btn" data-vocab-level="all" role="tab" aria-selected="false">Tất cả · 1000 từ</button>
+      <button class="vocab-level-btn" data-vocab-level="4" role="tab" aria-selected="false">HSK4 · 1000 từ</button>
+      <button class="vocab-level-btn" data-vocab-level="5" role="tab" aria-selected="false">HSK5 · 1600 từ</button>
+      <button class="vocab-level-btn" data-vocab-level="6" role="tab" aria-selected="false">HSK6 · 1800 từ</button>
+      <button class="vocab-level-btn" data-vocab-level="all" role="tab" aria-selected="false">Tất cả · 5400 từ</button>
     </div>
+
+    <div class="vocab-topic-bar hidden" id="vocab-topic-bar" role="tablist" aria-label="Chọn chủ đề từ vựng"></div>
+    <div class="vocab-part-bar hidden" id="vocab-part-bar" role="tablist" aria-label="Chọn phần trong chủ đề"></div>
 
     <main class="main">
       <!-- Home -->
@@ -58,7 +64,7 @@
           <h2 id="welcome-title">Xin chào! 你好!</h2>
           <p class="welcome-text" id="welcome-text">
             Đây là trang web nhỏ dành riêng cho bạn — giúp bạn học tiếng Trung HSK 3.0
-            cấp 1–3 một cách vui vẻ và dễ hiểu.
+            cấp 1–6 một cách vui vẻ và dễ hiểu.
           </p>
           <div class="gift-note" id="gift-note">
             <p>❤️ Một món quà từ <strong>黄 (Huáng)</strong></p>
@@ -67,8 +73,8 @@
           <div class="feature-grid">
             <div class="feature-item">
               <span>📖</span>
-              <strong id="feature-vocab-count">1000 từ</strong>
-              <small id="feature-vocab-level">HSK 3.0 cấp 1–3</small>
+              <strong id="feature-vocab-count">5400 từ</strong>
+              <small id="feature-vocab-level">HSK 3.0 cấp 1–6</small>
             </div>
             <div class="feature-item" id="feature-pinyin">
               <span>🔤</span>
@@ -78,7 +84,7 @@
             <div class="feature-item hidden-lang" id="feature-grammar">
               <span>📐</span>
               <strong>Ngữ pháp</strong>
-              <small>Các thì · cấu trúc</small>
+              <small>A1–B2 · các thì · cấu trúc</small>
             </div>
             <div class="feature-item">
               <span>🔊</span>
@@ -125,7 +131,7 @@
       <section id="learn" class="section">
         <div class="section-header">
           <h2>📖 Học từ vựng</h2>
-          <p id="learn-subtitle">HSK 3.0 theo đề cương 11/2025 · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ</p>
+          <p id="learn-subtitle">HSK 3.0 cấp 1–6 · Học theo chủ đề · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ</p>
         </div>
         <div class="search-bar">
           <input type="search" id="search-input" placeholder="Tìm từ (tiếng Việt, pinyin, chữ Hán)...">
@@ -166,7 +172,12 @@
       <section id="grammar" class="section">
         <div class="section-header">
           <h2>📐 Ngữ pháp tiếng Anh</h2>
-          <p>Các thì và cấu trúc cơ bản A1–A2 · Bấm ví dụ để nghe</p>
+          <p id="grammar-subtitle">Ngữ pháp A1–B2 · Bấm ví dụ để nghe</p>
+        </div>
+        <div class="grammar-level-tabs" role="tablist" aria-label="Cấp ngữ pháp">
+          <button class="grammar-level-btn active" data-grammar-level="a1a2" role="tab" aria-selected="true">A1–A2</button>
+          <button class="grammar-level-btn" data-grammar-level="b1" role="tab" aria-selected="false">B1</button>
+          <button class="grammar-level-btn" data-grammar-level="b2" role="tab" aria-selected="false">B2</button>
         </div>
         <div class="grammar-tabs" role="tablist" aria-label="Nhóm ngữ pháp">
           <button class="grammar-tab active" data-grammar-group="tenses" role="tab" aria-selected="true">
@@ -367,10 +378,12 @@
 
   <script src="js/vocabulary.js"></script>
   <script src="js/english-vocabulary.js"></script>
+  <script src="js/vocab-topics.js"></script>
   <script src="js/pinyin.js"></script>
   <script src="js/sentences.js"></script>
   <script src="js/english-sentences.js"></script>
   <script src="js/english-grammar.js"></script>
+  <script src="js/english-grammar-advanced.js"></script>
   <script src="js/surprise.js"></script>
   <script src="js/app.js"></script>
 </body>
