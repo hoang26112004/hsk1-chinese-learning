@@ -161,7 +161,8 @@ select:focus-visible {
 
 /* Navigation */
 .nav,
-.vocab-level-bar {
+.vocab-level-bar,
+#sentence-level-bar {
   display: flex;
   gap: 0.3rem;
   padding: 0.65rem 1.15rem;
@@ -172,13 +173,15 @@ select:focus-visible {
   scrollbar-width: none;
 }
 
-.vocab-level-bar {
+.vocab-level-bar,
+#sentence-level-bar {
   flex-wrap: wrap;
   overflow-x: visible;
 }
 
 .nav::-webkit-scrollbar,
 .vocab-level-bar::-webkit-scrollbar,
+#sentence-level-bar::-webkit-scrollbar,
 .pinyin-tabs::-webkit-scrollbar {
   display: none;
 }
@@ -215,7 +218,8 @@ select:focus-visible {
 }
 
 /* HSK level switcher */
-.vocab-level-bar {
+.vocab-level-bar,
+#sentence-level-bar {
   position: sticky;
   top: calc(var(--header-h) + var(--lang-h) + var(--nav-h));
   z-index: 18;
@@ -1479,6 +1483,7 @@ body.lang-zh #grammar {
   .lang-bar,
   .nav,
   .vocab-level-bar,
+  #sentence-level-bar,
   .vocab-topic-bar,
   .vocab-part-bar,
   .main {

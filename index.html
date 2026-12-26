@@ -37,7 +37,7 @@
       <button class="nav-btn" data-section="learn">📖 Học từ</button>
       <button class="nav-btn" data-section="pinyin" id="nav-pinyin">🔤 Pinyin</button>
       <button class="nav-btn hidden-lang" data-section="grammar" id="nav-grammar">📐 Ngữ pháp</button>
-      <button class="nav-btn" data-section="sentence" id="nav-sentence">📝 Câu HSK1</button>
+      <button class="nav-btn" data-section="sentence" id="nav-sentence">📝 Học câu</button>
       <button class="nav-btn" data-section="pronounce">🎤 Phát âm</button>
       <button class="nav-btn" data-section="quiz">✨ Kiểm tra</button>
       <button class="nav-btn" data-section="typing">⌨️ Gõ chữ</button>
@@ -51,6 +51,12 @@
       <button class="vocab-level-btn" data-vocab-level="5" role="tab" aria-selected="false">HSK5 · 1600 từ</button>
       <button class="vocab-level-btn" data-vocab-level="6" role="tab" aria-selected="false">HSK6 · 1800 từ</button>
       <button class="vocab-level-btn" data-vocab-level="all" role="tab" aria-selected="false">Tất cả · 5400 từ</button>
+    </div>
+
+    <div class="vocab-level-bar hidden" id="sentence-level-bar" role="tablist" aria-label="Chọn cấp câu">
+      <button class="vocab-level-btn active" data-sentence-level="1" role="tab" aria-selected="true">HSK1 · 15 bài</button>
+      <button class="vocab-level-btn" data-sentence-level="2" role="tab" aria-selected="false">HSK2 · 12 bài</button>
+      <button class="vocab-level-btn" data-sentence-level="3" role="tab" aria-selected="false">HSK3 · 12 bài</button>
     </div>
 
     <div class="vocab-topic-bar hidden" id="vocab-topic-bar" role="tablist" aria-label="Chọn chủ đề từ vựng"></div>
@@ -121,7 +127,7 @@
               Luyện phát âm →
             </button>
             <button class="btn btn-outline btn-large" data-goto="sentence" id="home-sentence-btn">
-              Học câu HSK1 →
+              Học câu →
             </button>
           </div>
         </div>
@@ -194,8 +200,8 @@
       <!-- Sentences -->
       <section id="sentence" class="section">
         <div class="section-header">
-          <h2 id="sentence-title">📝 Học câu HSK1</h2>
-          <p>Học theo từng bài hoặc luyện ngẫu nhiên từ toàn bộ câu</p>
+          <h2 id="sentence-title">📝 Học câu tiếng Trung</h2>
+          <p id="sentence-subtitle">HSK1–HSK3 · Học theo từng bài hoặc luyện ngẫu nhiên từ toàn bộ câu</p>
         </div>
 
         <div class="sentence-mode-tabs" role="tablist">
@@ -381,6 +387,8 @@
   <script src="js/vocab-topics.js"></script>
   <script src="js/pinyin.js"></script>
   <script src="js/sentences.js"></script>
+  <script src="js/sentences-hsk2.js"></script>
+  <script src="js/sentences-hsk3.js"></script>
   <script src="js/english-sentences.js"></script>
   <script src="js/english-grammar.js"></script>
   <script src="js/english-grammar-advanced.js"></script>

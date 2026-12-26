@@ -50,8 +50,15 @@
     return { 1: "A1", 2: "A2", 3: "B1", 4: "B2" }[level] || `Cấp ${level}`;
   }
 
+  function chineseSentenceCourses(level) {
+    if (level === "2") return HSK2_SENTENCE_COURSES;
+    if (level === "3") return HSK3_SENTENCE_COURSES;
+    return HSK1_SENTENCE_COURSES;
+  }
+
   function getSentenceCourses() {
-    return isEnglish() ? EN_SENTENCE_COURSES : HSK1_SENTENCE_COURSES;
+    if (isEnglish()) return EN_SENTENCE_COURSES;
+    return chineseSentenceCourses(sentenceSettings.level);
   }
 
   function getSentencePool() {
@@ -427,14 +434,19 @@
   function loadSentenceSettings() {
     try {
       const parsed = JSON.parse(localStorage.getItem(storageKey(SENTENCE_SETTINGS_KEY, EN_SENTENCE_SETTINGS_KEY)) || "{}");
+      const level = ["1", "2", "3"].includes(parsed.level) ? parsed.level : "1";
+      const courses = isEnglish() ? EN_SENTENCE_COURSES : chineseSentenceCourses(level);
       return {
         mode: parsed.mode === "random" ? "random" : "course",
-        courseId: parsed.courseId || getSentenceCourses()[0]?.courseId || ""
+        level,
+        courseId: parsed.courseId || courses[0]?.courseId || ""
       };
     } catch {
+      const courses = isEnglish() ? EN_SENTENCE_COURSES : HSK1_SENTENCE_COURSES;
       return {
         mode: "course",
-        courseId: getSentenceCourses()[0]?.courseId || ""
+        level: "1",
+        courseId: courses[0]?.courseId || ""
       };
     }
   }
@@ -458,7 +470,9 @@
     if (section) section.classList.add("active");
     if (btn) btn.classList.add("active");
 
-    document.getElementById("vocab-level-bar")?.classList.toggle("hidden", name === "grammar");
+    document.getElementById("vocab-level-bar")?.classList.toggle("hidden", name === "grammar" || name === "sentence");
+    const showSentenceLevels = name === "sentence" && !isEnglish();
+    document.getElementById("sentence-level-bar")?.classList.toggle("hidden", !showSentenceLevels);
     const showTopics = TOPIC_SECTIONS.includes(name);
     document.getElementById("vocab-topic-bar")?.classList.toggle("hidden", !showTopics);
     document.getElementById("vocab-part-bar")?.classList.toggle("hidden", !showTopics || vocabTopic === "all" || getTopicPartCount() <= 1);
@@ -1009,12 +1023,35 @@
     else message.textContent = "Không sao, luyện thêm vài lượt nữa là nhớ tốt hơn.";
   }
 
+  function syncSentenceLevelButtons() {
+    document.querySelectorAll("[data-sentence-level]").forEach(btn => {
+      const active = btn.dataset.sentenceLevel === (sentenceSettings.level || "1");
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+  }
+
+  function applySentenceLevel(nextLevel) {
+    sentenceSettings.level = ["1", "2", "3"].includes(nextLevel) ? nextLevel : "1";
+    const courses = getSentenceCourses();
+    if (!courses.some(course => course.courseId === sentenceSettings.courseId)) {
+      sentenceSettings.courseId = courses[0]?.courseId || "";
+    }
+    sentenceShowMeaning = false;
+    saveSentenceSettings();
+    syncSentenceLevelButtons();
+    refreshSentenceCourseSelect();
+    renderSentenceCourseView();
+    startSentenceQuiz();
+  }
+
   function refreshSentenceCourseSelect() {
     const select = document.getElementById("sentence-course-select");
     if (!select) return;
     select.innerHTML = getSentenceCourses()
       .map(course => `<option value="${course.courseId}">${course.courseTitle}</option>`)
       .join("");
+    syncSentenceLevelButtons();
   }
 
   function setupSentenceLearning() {
@@ -1022,6 +1059,10 @@
     if (!select) return;
 
     refreshSentenceCourseSelect();
+
+    document.querySelectorAll("[data-sentence-level]").forEach(btn => {
+      btn.addEventListener("click", () => applySentenceLevel(btn.dataset.sentenceLevel));
+    });
 
     document.querySelectorAll(".sentence-mode-btn").forEach(btn => {
       btn.addEventListener("click", () => setSentenceMode(btn.dataset.sentenceMode));
@@ -1440,15 +1481,21 @@
     );
     setText("feature-vocab-count", english ? `${EN_VOCABULARY.length} từ` : `${HSK_VOCABULARY.length} từ`);
     setText("feature-vocab-level", english ? "CEFR A1–B2" : "HSK 3.0 cấp 1–6");
-    setText("nav-sentence", english ? "📝 Câu tiếng Anh" : "📝 Câu HSK1");
-    setText("home-sentence-btn", english ? "Học câu tiếng Anh →" : "Học câu HSK1 →");
+    setText("nav-sentence", english ? "📝 Câu tiếng Anh" : "📝 Học câu");
+    setText("home-sentence-btn", english ? "Học câu tiếng Anh →" : "Học câu →");
     setText(
       "learn-subtitle",
       english
         ? "CEFR-J A1–B2 · Học theo chủ đề · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
         : "HSK 3.0 cấp 1–6 · Học theo chủ đề · Bấm thẻ để nghe · Bấm ✓ khi đã nhớ"
     );
-    setText("sentence-title", english ? "📝 Học câu tiếng Anh" : "📝 Học câu HSK1");
+    setText("sentence-title", english ? "📝 Học câu tiếng Anh" : "📝 Học câu tiếng Trung");
+    setText(
+      "sentence-subtitle",
+      english
+        ? "A1–A2 · Học theo từng bài hoặc luyện ngẫu nhiên từ toàn bộ câu"
+        : "HSK1–HSK3 · Học theo từng bài hoặc luyện ngẫu nhiên từ toàn bộ câu"
+    );
     setText(
       "pronounce-tip",
       english
@@ -1511,6 +1558,7 @@
     updateLanguageCopy();
     renderVocabLevelButtons();
     refreshVocabViews();
+    if (!sentenceSettings.level) sentenceSettings.level = "1";
     refreshSentenceCourseSelect();
     if (!getSentenceCourses().some(course => course.courseId === sentenceSettings.courseId)) {
       sentenceSettings.courseId = getSentenceCourses()[0]?.courseId || "";
@@ -1526,6 +1574,7 @@
     updateProgressBadge();
 
     const activeSection = document.querySelector(".section.active")?.id;
+    document.getElementById("sentence-level-bar")?.classList.toggle("hidden", activeSection !== "sentence" || isEnglish());
     if (isEnglish() && activeSection === "pinyin") showSection("home");
     if (!isEnglish() && activeSection === "grammar") showSection("home");
   }
